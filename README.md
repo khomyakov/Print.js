@@ -111,7 +111,7 @@ printJS({ printable: '<h1>Shelf 14</h1>', type: 'raw-html', style: 'h1 { font-si
 | `onLoadingStart` | none | Called when loading starts. |
 | `onLoadingEnd` | none | Called when the document is ready to print, or failed to load. |
 | `onPrintDialogClose` | none | Called when the page is active again after the print dialog. It does not tell you whether the user printed. |
-| `onError` | throws the error | Called with the error. For a PDF that fails to load, also with the `XMLHttpRequest`. |
+| `onError` | throws the error | Called with the error, for example when an image to print does not load. For a PDF that fails to load, also with the `XMLHttpRequest`. |
 | `frameId` | `'printJS'` | Id of the hidden frame that holds the printed document. |
 | `frameRemoveDelay` | none | Milliseconds to keep that frame after the dialog closes. Helps with Chrome's `--kiosk-printing` mode. |
 
