@@ -1,4 +1,4 @@
-import { addFooter, addHeader, collectStyles, toArray } from './functions'
+import { addFooter, addHeader, collectStyles, finishLoading, toArray } from './functions'
 import type { PrintModule, PrintParams } from './params'
 import Print from './print'
 
@@ -12,6 +12,7 @@ const Html: PrintModule = {
     // Check if the element exists
     if (!printElement) {
       window.console.error('Invalid HTML element id: ' + params.printable)
+      finishLoading(params)
       return
     }
 

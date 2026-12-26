@@ -1,6 +1,6 @@
 import type { Configuration, PrintTypes } from '../types'
 import Browser from './browser'
-import { removeFrame } from './functions'
+import { finishLoading, removeFrame } from './functions'
 import Html from './html'
 import Image from './image'
 import Json from './json'
@@ -36,28 +36,34 @@ function init(source: string | Configuration, type?: PrintTypes): void {
 
   const printFrame = createPrintFrame(params)
 
-  // Check printable type
-  switch (params.type) {
-    case 'pdf':
-      // Check browser support for pdf and if not supported we will just open the pdf file instead
-      if (Browser.isIE()) {
-        openPdf(params)
-      } else {
-        Pdf.print(params, printFrame)
-      }
-      break
-    case 'image':
-      Image.print(params, printFrame)
-      break
-    case 'html':
-      Html.print(params, printFrame)
-      break
-    case 'raw-html':
-      RawHtml.print(params, printFrame)
-      break
-    case 'json':
-      Json.print(params, printFrame)
-      break
+  try {
+    // Check printable type
+    switch (params.type) {
+      case 'pdf':
+        // Check browser support for pdf and if not supported we will just open the pdf file instead
+        if (Browser.isIE()) {
+          openPdf(params)
+        } else {
+          Pdf.print(params, printFrame)
+        }
+        break
+      case 'image':
+        Image.print(params, printFrame)
+        break
+      case 'html':
+        Html.print(params, printFrame)
+        break
+      case 'raw-html':
+        RawHtml.print(params, printFrame)
+        break
+      case 'json':
+        Json.print(params, printFrame)
+        break
+    }
+  } catch (error) {
+    // Don't leave the loading modal open when the job can't start
+    finishLoading(params)
+    throw error
   }
 }
 
