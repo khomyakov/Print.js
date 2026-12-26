@@ -1,6 +1,7 @@
 # Print.js
 
 [![CI](https://github.com/khomyakov/Print.js/actions/workflows/ci.yml/badge.svg)](https://github.com/khomyakov/Print.js/actions/workflows/ci.yml)
+[![Coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)](https://github.com/khomyakov/Print.js/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/@khomyakov/print-js.svg)](https://www.npmjs.com/package/@khomyakov/print-js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-brightgreen.svg)](LICENSE)
 
