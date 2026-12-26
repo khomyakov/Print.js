@@ -125,10 +125,10 @@ Version 2.0.0 of this fork, measured against `print-js` 1.6.0 by Rodrigo Vieira.
 
 | | print-js 1.6.0 | This fork |
 | --- | --- | --- |
-| `dist/print.js`, for script tags | 38.7 kB, 9.0 kB gzipped | 10.4 kB, 4.2 kB gzipped |
-| Added to an app by webpack, minified | 14.3 kB, 4.7 kB gzipped | 9.7 kB, 3.9 kB gzipped |
+| `dist/print.js`, for script tags | 38.7 kB, 9.0 kB gzipped | 10.9 kB, 4.5 kB gzipped |
+| Added to an app by webpack, minified | 14.3 kB, 4.7 kB gzipped | 10.2 kB, 4.1 kB gzipped |
 | `dist/print.css` | 2.2 kB, 0.7 kB gzipped | 1.1 kB, 0.5 kB gzipped |
-| npm package, unpacked | 128 kB | 148 kB, with two source maps |
+| npm package, unpacked | 128 kB | 163 kB, with two source maps |
 | Runtime dependencies | none | none |
 
 The original ships `print.js` unminified, so the webpack row is the fairer comparison of code size.
@@ -137,15 +137,17 @@ The original ships `print.js` unminified, so the webpack row is the fairer compa
 
 | | print-js 1.6.0 | This fork |
 | --- | --- | --- |
-| PDF, 90 kB | 28 ms | 28 ms |
-| JSON table, 10,000 rows | about 0.1 s | about 0.1 s |
-| Element, table of 200 rows | about 0.4 s | about 0.4 s |
-| The same element with `targetStyles: ['*']` | 1.1 s | 0.8 s |
+| Element, table of 200 rows | 315 ms | 74 ms |
+| The same element with `targetStyles: []` | 320 ms | 26 ms |
+| The same element with `targetStyles: ['*']` | 986 ms | 370 ms |
+| Image, 43 kB | 513 ms | 14 ms |
+| PDF, 90 kB | 25 ms | 25 ms |
+| JSON table, 10,000 rows | about 75 ms | about 75 ms |
 | Wait before the print dialog opens | none | 1 s |
 
-Version 2 waits one second after the document is ready before it opens the print dialog, so the dialog appears about a second later than in 1.6.0.
+Version 2 waits one second after the document is ready before it opens the print dialog. So although it prepares documents faster, the dialog still appears 0.4 to 1 second later than in 1.6.0 in these tests.
 
-Times are medians of 13 to 29 first prints in Chromium 159 on a 4-core Linux server, with the print dialog replaced by an empty function. They vary between runs: only the `targetStyles: ['*']` difference was consistent. Treat the others as equal. Both versions made the same markup for the same styles.
+Times are medians of 11 first prints in Chromium 159 on a 4-core Linux server, with the print dialog replaced by an empty function. Your times will differ, but the ratios for the element prints were similar in a second test that alternated both versions on one page. Both versions made the same markup for the same styles.
 
 ### Features
 
@@ -158,6 +160,11 @@ Times are medians of 13 to 29 first prints in Chromium 159 on a 4-core Linux ser
 | `header` for raw HTML | ignored | yes |
 | `ignoreElements` with a single id | also drops elements without an id | works |
 | Base64 PDF with a `data:` prefix | throws an error | works |
+| Image that does not load | never prints, no error | calls `onError` |
+| Element with an image that does not load | never prints | prints without the image |
+| Element with an off-screen `loading="lazy"` image | never prints | works |
+| `showModal` when the element does not exist | message stays open | message closes |
+| Printing the same `blob:` address twice with `showModal` | fails the second time | works |
 
 ## Contribute
 
