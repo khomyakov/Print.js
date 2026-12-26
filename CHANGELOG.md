@@ -2,7 +2,7 @@
 
 ## 2.0.0 (unreleased)
 
-The first release of this fork of [crabbly/Print.js](https://github.com/crabbly/Print.js). It is published as `@khomyakov/print-js`. Changes are relative to version 1.6.0 of the original `print-js` package.
+The first release published as `@khomyakov/print-js`. Changes are relative to `print-js` 1.6.0.
 
 ### Breaking changes
 

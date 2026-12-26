@@ -7,7 +7,7 @@
 
 Print a PDF, an image, a table of JSON data or one element of your page, without leaving it.
 
-This is a modernized fork of [Print.js](https://github.com/crabbly/Print.js) by Rodrigo Vieira. It keeps the same `printJS()` function, is written in TypeScript, ships an ES module and has no dependencies. See the [changelog](CHANGELOG.md) for what changed since `print-js` 1.6.0.
+One function, `printJS()`, prepares the document in a hidden frame and opens the browser's print dialog. The library is written in TypeScript, works as an ES module or a script tag, and has no dependencies. If you use `print-js` 1.6 now, see [how to upgrade](#upgrade-from-print-js-16).
 
 **[Documentation and live examples](https://khomyakov.github.io/Print.js/)**
 
@@ -119,11 +119,11 @@ These options from version 1 are still accepted but have no effect: `fallbackPri
 
 ## Compared with print-js 1.6.0
 
-Version 2.0.0 of this fork, measured against `print-js` 1.6.0 by Rodrigo Vieira.
+Version 2.0.0 of `@khomyakov/print-js`, measured against `print-js` 1.6.0.
 
 ### Size
 
-| | print-js 1.6.0 | This fork |
+| | print-js 1.6.0 | Version 2.0.0 |
 | --- | --- | --- |
 | `dist/print.js`, for script tags | 38.7 kB, 9.0 kB gzipped | 10.9 kB, 4.5 kB gzipped |
 | Added to an app by webpack, minified | 14.3 kB, 4.7 kB gzipped | 10.2 kB, 4.1 kB gzipped |
@@ -131,11 +131,11 @@ Version 2.0.0 of this fork, measured against `print-js` 1.6.0 by Rodrigo Vieira.
 | npm package, unpacked | 128 kB | 163 kB, with two source maps |
 | Runtime dependencies | none | none |
 
-The original ships `print.js` unminified, so the webpack row is the fairer comparison of code size.
+Version 1.6.0 ships `print.js` unminified, so the webpack row is the fairer comparison of code size.
 
 ### Time until the document is ready to print
 
-| | print-js 1.6.0 | This fork |
+| | print-js 1.6.0 | Version 2.0.0 |
 | --- | --- | --- |
 | Element, table of 200 rows | 315 ms | 74 ms |
 | The same element with `targetStyles: []` | 320 ms | 26 ms |
@@ -151,7 +151,7 @@ Times are medians of 11 first prints in Chromium 159 on a 4-core Linux server, w
 
 ### Features
 
-| | print-js 1.6.0 | This fork |
+| | print-js 1.6.0 | Version 2.0.0 |
 | --- | --- | --- |
 | Module formats | UMD | UMD and ES module |
 | Browsers | built as ES5, for old browsers too | ES2020: from about 2020 |
@@ -165,6 +165,23 @@ Times are medians of 11 first prints in Chromium 159 on a 4-core Linux server, w
 | Element with an off-screen `loading="lazy"` image | never prints | works |
 | `showModal` when the element does not exist | message stays open | message closes |
 | Printing the same `blob:` address twice with `showModal` | fails the second time | works |
+
+## Upgrade from print-js 1.6
+
+Version 2 keeps the same function and options. Replace the package:
+
+```bash
+npm uninstall print-js
+npm install @khomyakov/print-js
+```
+
+These are the changes that can affect you:
+
+- Import from `@khomyakov/print-js`, with `import printJS from`, not `import * as printJS from`.
+- Printed elements keep their borders, shadows and underlines. To print without them as before, pass `targetStyles: []`.
+- Internet Explorer and browsers from before about 2020 are not supported.
+
+The [changelog](CHANGELOG.md) lists everything.
 
 ## Contribute
 
@@ -220,8 +237,6 @@ This serves `test/manual/index.html` at `http://localhost:8080/test/manual/` and
 
 The documentation page is in `docs`. `bun run docs` serves it with live reload, and `bun run docs:build` writes it to `site`. GitHub Actions publishes it from the `master` branch.
 
-## Credits and license
+## License
 
-Print.js was created by [Rodrigo Vieira](https://github.com/crabbly) and the [contributors of the original project](https://github.com/crabbly/Print.js/graphs/contributors). [Oleksandr Khomyakov](https://github.com/khomyakov) maintains this fork.
-
-Released under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE). Based on [Print.js 1.6](https://github.com/crabbly/Print.js).
