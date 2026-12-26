@@ -15,5 +15,5 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["src", "test/unit", "*.ts"]
+  "include": ["src", "docs", "test/unit", "*.ts"]
 }

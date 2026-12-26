@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" font-family="Arial, Helvetica, sans-serif">
+<title>Printer test chart</title>
+<rect width="1200" height="800" fill="#fff"/>
+<g fill="none" stroke="#000" stroke-width="2"><circle cx="60" cy="60" r="18"/><path d="M26 60h68M60 26v68"/></g>
+<g fill="none" stroke="#000" stroke-width="2"><circle cx="1140" cy="60" r="18"/><path d="M1106 60h68M1140 26v68"/></g>
+<g fill="none" stroke="#000" stroke-width="2"><circle cx="60" cy="740" r="18"/><path d="M26 740h68M60 706v68"/></g>
+<g fill="none" stroke="#000" stroke-width="2"><circle cx="1140" cy="740" r="18"/><path d="M1106 740h68M1140 706v68"/></g>
+<text x="130" y="76" font-size="44" font-weight="700">Printer test chart</text>
+<rect x="130" y="130" width="125" height="170" fill="#00aeef"/><text x="130" y="330" font-size="22">Cyan</text>
+<rect x="265" y="130" width="125" height="170" fill="#ec008c"/><text x="265" y="330" font-size="22">Magenta</text>
+<rect x="400" y="130" width="125" height="170" fill="#fff200"/><text x="400" y="330" font-size="22">Yellow</text>
+<rect x="535" y="130" width="125" height="170" fill="#000"/><text x="535" y="330" font-size="22">Black</text>
+<rect x="670" y="130" width="125" height="170" fill="#ed1c24"/><text x="670" y="330" font-size="22">Red</text>
+<rect x="805" y="130" width="125" height="170" fill="#00a651"/><text x="805" y="330" font-size="22">Green</text>
+<rect x="940" y="130" width="125" height="170" fill="#2e3192"/><text x="940" y="330" font-size="22">Blue</text>
+<rect x="130" y="370" width="85.5" height="100" fill="rgb(0,0,0)"/><text x="134" y="498" font-size="18">100%</text>
+<rect x="215.5" y="370" width="85.5" height="100" fill="rgb(26,26,26)"/><text x="219.5" y="498" font-size="18">90%</text>
+<rect x="301" y="370" width="85.5" height="100" fill="rgb(51,51,51)"/><text x="305" y="498" font-size="18">80%</text>
+<rect x="386.5" y="370" width="85.5" height="100" fill="rgb(76,76,76)"/><text x="390.5" y="498" font-size="18">70%</text>
+<rect x="472" y="370" width="85.5" height="100" fill="rgb(102,102,102)"/><text x="476" y="498" font-size="18">60%</text>
+<rect x="557.5" y="370" width="85.5" height="100" fill="rgb(128,128,128)"/><text x="561.5" y="498" font-size="18">50%</text>
+<rect x="643" y="370" width="85.5" height="100" fill="rgb(153,153,153)"/><text x="647" y="498" font-size="18">40%</text>
+<rect x="728.5" y="370" width="85.5" height="100" fill="rgb(178,178,178)"/><text x="732.5" y="498" font-size="18">30%</text>
+<rect x="814" y="370" width="85.5" height="100" fill="rgb(204,204,204)"/><text x="818" y="498" font-size="18">20%</text>
+<rect x="899.5" y="370" width="85.5" height="100" fill="rgb(230,230,230)"/><text x="903.5" y="498" font-size="18">10%</text>
+<rect x="985" y="370" width="85.5" height="100" fill="rgb(255,255,255)"/><text x="989" y="498" font-size="18">0%</text>
+<rect x="130" y="370" width="940.5" height="100" fill="none" stroke="#000"/>
+<path d="M130 540v140" stroke="#000" stroke-width="1"/>
+<path d="M134.6 540v140" stroke="#000" stroke-width="1"/>
+<path d="M139.2 540v140" stroke="#000" stroke-width="1"/>
+<path d="M143.79 540v140" stroke="#000" stroke-width="1"/>
+<path d="M148.39 540v140" stroke="#000" stroke-width="1"/>
+<path d="M152.99 540v140" stroke="#000" stroke-width="1"/>
+<path d="M179.59 540v140" stroke="#000" stroke-width="2"/>
+<path d="M186.79 540v140" stroke="#000" stroke-width="2"/>
+<path d="M193.99 540v140" stroke="#000" stroke-width="2"/>
+<path d="M201.19 540v140" stroke="#000" stroke-width="2"/>
+<path d="M208.39 540v140" stroke="#000" stroke-width="2"/>
+<path d="M215.59 540v140" stroke="#000" stroke-width="2"/>
+<path d="M244.79 540v140" stroke="#000" stroke-width="3"/>
+<path d="M254.59 540v140" stroke="#000" stroke-width="3"/>
+<path d="M264.39 540v140" stroke="#000" stroke-width="3"/>
+<path d="M274.19 540v140" stroke="#000" stroke-width="3"/>
+<path d="M283.99 540v140" stroke="#000" stroke-width="3"/>
+<path d="M293.79 540v140" stroke="#000" stroke-width="3"/>
+<path d="M325.59 540v140" stroke="#000" stroke-width="4"/>
+<path d="M337.99 540v140" stroke="#000" stroke-width="4"/>
+<path d="M350.39 540v140" stroke="#000" stroke-width="4"/>
+<path d="M362.79 540v140" stroke="#000" stroke-width="4"/>
+<path d="M375.19 540v140" stroke="#000" stroke-width="4"/>
+<path d="M387.59 540v140" stroke="#000" stroke-width="4"/>
+<path d="M421.99 540v140" stroke="#000" stroke-width="6"/>
+<path d="M439.59 540v140" stroke="#000" stroke-width="6"/>
+<path d="M457.19 540v140" stroke="#000" stroke-width="6"/>
+<path d="M474.79 540v140" stroke="#000" stroke-width="6"/>
+<path d="M492.39 540v140" stroke="#000" stroke-width="6"/>
+<path d="M509.99 540v140" stroke="#000" stroke-width="6"/>
+<path d="M549.59 540v140" stroke="#000" stroke-width="8"/>
+<path d="M572.39 540v140" stroke="#000" stroke-width="8"/>
+<path d="M595.19 540v140" stroke="#000" stroke-width="8"/>
+<path d="M617.99 540v140" stroke="#000" stroke-width="8"/>
+<path d="M640.79 540v140" stroke="#000" stroke-width="8"/>
+<path d="M663.59 540v140" stroke="#000" stroke-width="8"/>
+<text x="735" y="567" font-size="12">Small type at 12 units</text>
+<text x="735" y="587" font-size="16">Small type at 16 units</text>
+<text x="735" y="613" font-size="22">Small type at 22 units</text>
+<text x="735" y="647" font-size="30">Small type at 30 units</text>
+<text x="735" y="691" font-size="40">Small type at 40 units</text>
+</svg>

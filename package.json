@@ -40,12 +40,17 @@
   "license": "MIT",
   "packageManager": "bun@1.5.0",
   "devDependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-mono": "6.0.0",
+    "@fontsource-variable/atkinson-hyperlegible-next": "6.0.0",
+    "@fontsource-variable/doto": "6.0.0",
     "@types/bun": "1.5.0",
     "happy-dom": "21.0.4"
   },
   "scripts": {
     "build": "bun build.ts",
     "start": "bun serve.ts",
+    "docs": "bun docs/index.html",
+    "docs:build": "bun build docs/index.html --outdir site --minify",
     "test": "bun test",
     "coverage": "bun test --coverage",
     "typecheck": "bun check",
