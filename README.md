@@ -1,86 +1,126 @@
 # Print.js
 
-[![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat)](LICENSE)
-[![npm](https://img.shields.io/npm/v/print-js.svg)](https://www.npmjs.com/package/print-js)
+[![CI](https://github.com/khomyakov/Print.js/actions/workflows/ci.yml/badge.svg)](https://github.com/khomyakov/Print.js/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@khomyakov/print-js.svg)](https://www.npmjs.com/package/@khomyakov/print-js)
+[![License: MIT](https://img.shields.io/badge/license-MIT-brightgreen.svg)](LICENSE)
 
-A tiny javascript library to help printing from the web.
+Print a PDF, an image, a table of JSON data or one element of your page, without leaving it.
 
-> For documentation and examples please visit: [printjs.crabbly.com](http://printjs.crabbly.com)
+This is a modernized fork of [Print.js](https://github.com/crabbly/Print.js) by Rodrigo Vieira. It keeps the same `printJS()` function, is written in TypeScript, ships an ES module and has no dependencies. See the [changelog](CHANGELOG.md) for what changed since `print-js` 1.6.0.
 
-## Installation
+**[Documentation and live examples](https://khomyakov.github.io/Print.js/)**
 
-You can download the latest version of Print.js from the [GitHub releases](https://github.com/crabbly/Print.js/releases/latest) or use the [Print.js CDN](http://printjs.crabbly.com/#cdn) available on the documentation page.
+[![The documentation page, with a delivery note that can be printed on its own](docs/screenshot.png)](https://khomyakov.github.io/Print.js/)
 
-To install via npm:
-
-```bash
-npm install print-js --save
-```
-
-To install via yarn:
+## Install
 
 ```bash
-yarn add print-js
+npm install @khomyakov/print-js
 ```
-
-To install via Bun:
-
-```bash
-bun add print-js
-```
-
-Import the library into your project:
 
 ```js
-import printJS from 'print-js'
+import printJS from '@khomyakov/print-js'
 ```
 
-or load it with a script tag, which defines `window.printJS`:
+Or load it with a script tag, which defines `window.printJS`:
 
 ```html
-<link rel="stylesheet" href="dist/print.css">
-<script src="dist/print.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@khomyakov/print-js@2/dist/print.js"></script>
 ```
 
-The package includes TypeScript types.
+If you use `showModal`, also load `@khomyakov/print-js/dist/print.css`.
 
-## Browser support
+The library runs in browsers that support ES2020: Chrome and Edge 80, Firefox 74, Safari 13.1, or later.
 
-The library is built for browsers that support ES2020. Internet Explorer is not supported.
+## Use
 
-## Documentation
+```js
+// A PDF. Relative addresses start at the root of the site.
+printJS('/files/report.pdf')
 
-You can find documentation at [printjs.crabbly.com](http://printjs.crabbly.com/#documentation).
+// An element of the page, by id
+printJS('invoice', 'html')
 
-## Contributing to Print.js
+// Images
+printJS({ printable: ['/images/1.jpg', '/images/2.jpg'], type: 'image', header: 'Photos' })
 
-Contributions to Print.js are greatly welcomed and encouraged.
+// JSON data as a table. Values are inserted as HTML, so escape untrusted text.
+printJS({
+  printable: [{ name: 'Ann', address: { city: 'Oslo' } }],
+  type: 'json',
+  properties: [
+    { field: 'name', displayName: 'Name' },
+    { field: 'address.city', displayName: 'City' }
+  ]
+})
 
-##### Using issues
+// HTML that is not on the page
+printJS({ printable: '<h1>Shelf 14</h1>', type: 'raw-html', style: 'h1 { font-size: 72pt }' })
+```
 
-The [issue tracker](https://github.com/crabbly/Print.js/issues) is the preferred channel for reporting bugs, requesting new features and submitting pull requests.
+## Options
 
-Keep in mind that we would like to keep this a lightweight library.
+### What to print
 
-Please do not use the issues channel for support requests. For help with using Print.js, please ask questions on Stack Overflow and use the tag `printjs`.
+| Option | Default | What it does |
+| --- | --- | --- |
+| `printable` | required | Address of a PDF or image, id of an element or the element itself, array of objects, or HTML string. Images also accept a list. |
+| `type` | `'pdf'` | `'pdf'`, `'html'`, `'image'`, `'json'` or `'raw-html'`. |
+| `base64` | `false` | The PDF in `printable` is base64 data. |
+| `documentTitle` | `'Document'` | Title of the printed document, which browsers show in the page header. Not used for PDFs. |
+| `ignoreElements` | `[]` | Id, or list of ids, of elements to leave out when printing an element. |
 
-##### Reporting bugs
+### Header and footer
 
-Well structured, detailed bug reports are hugely valuable for the project.
+| Option | Default | What it does |
+| --- | --- | --- |
+| `header` | none | Text or HTML above the content. Not used for PDFs. |
+| `headerStyle` | `'font-weight: 300;'` | Inline CSS of a text header. |
+| `footer` | none | Text or HTML below the content. It appears once, at the end. Not used for PDFs. |
+| `footerStyle` | `'font-weight: 300;'` | Inline CSS of a text footer. |
 
-* Check the issue search to see if it has already been reported.
-* Isolate the problem to a simple test case.
-* Create a codepen, fiddle, codesandbox or similar online example replicating the issue.
+### Styles
 
-Please provide any additional details associated with the bug.
+| Option | Default | What it does |
+| --- | --- | --- |
+| `scanStyles` | `true` | Copy the styles of a printed element from the page. Turn it off when you use `css` or `style` instead. |
+| `targetStyles` | `['border', 'box', 'break', 'text-decoration']` | Copy every style whose name contains one of these values. `['*']` copies all styles. |
+| `targetStyle` | `['clear', 'display', 'width', 'min-width', 'height', 'min-height', 'max-height']` | Copy the styles with exactly these names. |
+| `css` | none | Address, or list of addresses, of stylesheets to load in the printed document. Not used for PDFs. |
+| `style` | none | CSS to add to the printed document. Not used for PDFs. |
+| `maxWidth` | `800` | Maximum width in pixels of a printed element. Applies when `scanStyles` is on. |
+| `font_size` | `'12pt'` | Font size of all text in a printed element. Applies when `scanStyles` is on. |
+| `imageStyle` | `'max-width: 100%;'` | Inline CSS of each printed image. |
 
-##### Pull requests
+### JSON tables
 
-Clear, concise pull requests are excellent at continuing the project's community driven growth.  
+| Option | Default | What it does |
+| --- | --- | --- |
+| `properties` | required for JSON | Fields to print: names, or objects with `field`, `displayName` and an optional `columnSize` such as `'20%'`. |
+| `gridHeaderStyle` | `'font-weight: bold; padding: 5px; border: 1px solid #dddddd;'` | Inline CSS of the header cells. |
+| `gridStyle` | `'border: 1px solid lightgray; margin-bottom: -1px;'` | Inline CSS of the data cells. |
+| `repeatTableHeader` | `true` | Repeat the table header on every page. |
 
-Please make your commits in logical sections with clear commit messages.  
+### Loading and callbacks
 
-##### Setting up a dev environment
+| Option | Default | What it does |
+| --- | --- | --- |
+| `showModal` | `false` | Cover the page with a message while the document loads. Needs `print.css`. |
+| `modalMessage` | `'Retrieving Document...'` | Text of that message. |
+| `onLoadingStart` | none | Called when loading starts. |
+| `onLoadingEnd` | none | Called when the document is ready to print, or failed to load. |
+| `onPrintDialogClose` | none | Called when the page is active again after the print dialog. It does not tell you whether the user printed. |
+| `onError` | throws the error | Called with the error. For a PDF that fails to load, also with the `XMLHttpRequest`. |
+| `frameId` | `'printJS'` | Id of the hidden frame that holds the printed document. |
+| `frameRemoveDelay` | none | Milliseconds to keep that frame after the dialog closes. Helps with Chrome's `--kiosk-printing` mode. |
+
+These options from version 1 are still accepted but have no effect: `fallbackPrintable`, `font`, `honorColor`, `honorMarginPadding`, `onIncompatibleBrowser` and `onPdfOpen`.
+
+## Contribute
+
+Report bugs and suggest features in the [issue tracker](https://github.com/khomyakov/Print.js/issues). A small example that shows the problem helps a lot. For pull requests, please keep commits small, with clear messages, and keep the library lightweight.
+
+### Set up
 
 The library is written in TypeScript. [Bun](https://bun.com) 1.5 or later builds, tests, type checks, lints and formats it.
 
@@ -98,7 +138,7 @@ The build writes these files to `dist`:
 | `print.css`                 | Styles of the loading modal                       |
 | `print.d.ts`, `print.d.mts` | Type declarations for `require()` and `import`    |
 
-##### Tests
+### Tests
 
 To run the unit tests, or run them with a coverage report:
 
@@ -124,6 +164,12 @@ bun run start
 
 This serves `test/manual/index.html` at `http://localhost:8080/test/manual/` and rebuilds the library when a source file changes.
 
-## License
+### Documentation
 
-Print.js is available under the [MIT license](https://github.com/crabbly/Print.js/blob/master/LICENSE).
+The documentation page is in `docs`. `bun run docs` serves it with live reload, and `bun run docs:build` writes it to `site`. GitHub Actions publishes it from the `master` branch.
+
+## Credits and license
+
+Print.js was created by [Rodrigo Vieira](https://github.com/crabbly) and the [contributors of the original project](https://github.com/crabbly/Print.js/graphs/contributors). [Oleksandr Khomyakov](https://github.com/khomyakov) maintains this fork.
+
+Released under the [MIT License](LICENSE).
