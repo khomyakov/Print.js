@@ -2,14 +2,15 @@
 
 ## 2.0.0 (unreleased)
 
-The first release of this fork of [crabbly/Print.js](https://github.com/crabbly/Print.js). Changes are relative to version 1.6.0 of the `print-js` package.
+The first release of this fork of [crabbly/Print.js](https://github.com/crabbly/Print.js). It is published as `@khomyakov/print-js`. Changes are relative to version 1.6.0 of the original `print-js` package.
 
 ### Breaking changes
 
+- The package is called `@khomyakov/print-js`. Replace `print-js` in your `package.json` and imports.
 - The library is built for browsers that support ES2020. Internet Explorer and other browsers from before about 2020 can no longer run it.
-- Bundlers now load an ES module build, so `import * as printJS from 'print-js'` no longer gives a callable function. Use `import printJS from 'print-js'`.
+- Bundlers now load an ES module build, so `import * as printJS from '@khomyakov/print-js'` no longer gives a callable function. Use `import printJS from '@khomyakov/print-js'`.
 - HTML prints keep borders, box shadows and text decorations, because the default `targetStyles` now work. These styles are inlined, so they win over rules passed in `css` or `style` unless those rules use `!important`. Pass `targetStyles: []` to get the previous output.
-- The package has an `exports` map. `print-js`, `print-js/dist/print` and the files in `print-js/dist/` can be imported, but files in `src` can't.
+- The package has an `exports` map. The package itself, `dist/print` and the files in `dist/` can be imported, but files in `src` can't.
 - The source map is called `print.js.map` instead of `print.map`.
 - The Bower manifest is gone.
 

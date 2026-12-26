@@ -1,7 +1,7 @@
 {
-  "name": "print-js",
-  "homepage": "http://printjs.crabbly.com",
-  "description": "A tiny javascript library to help printing from the web.",
+  "name": "@khomyakov/print-js",
+  "homepage": "https://khomyakov.github.io/Print.js/",
+  "description": "Print PDFs, images, JSON data and parts of a web page from the browser. A modernized fork of Print.js.",
   "version": "2.0.0",
   "main": "dist/print.js",
   "module": "dist/print.mjs",
@@ -29,16 +29,28 @@
     "dist",
     "src"
   ],
-  "repository": "https://github.com/crabbly/Print.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/khomyakov/Print.js.git"
+  },
+  "bugs": "https://github.com/khomyakov/Print.js/issues",
+  "publishConfig": {
+    "access": "public"
+  },
   "license": "MIT",
   "packageManager": "bun@1.5.0",
   "devDependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-mono": "6.0.0",
+    "@fontsource-variable/atkinson-hyperlegible-next": "6.0.0",
+    "@fontsource-variable/doto": "6.0.0",
     "@types/bun": "1.5.0",
     "happy-dom": "21.0.4"
   },
   "scripts": {
     "build": "bun build.ts",
     "start": "bun serve.ts",
+    "docs": "bun docs/index.html",
+    "docs:build": "bun build docs/index.html --outdir site --minify",
     "test": "bun test",
     "coverage": "bun test --coverage",
     "typecheck": "bun check",
@@ -47,9 +59,22 @@
     "prepack": "bun run build"
   },
   "author": "Rodrigo Vieira <rodrigo@crabbly.com>",
+  "contributors": [
+    {
+      "name": "Oleksandr Khomyakov",
+      "url": "https://github.com/khomyakov"
+    }
+  ],
   "keywords": [
-    "printjs",
+    "print",
+    "printing",
     "print.js",
-    "print-js"
+    "printjs",
+    "print-js",
+    "pdf",
+    "html",
+    "image",
+    "json",
+    "typescript"
   ]
 }

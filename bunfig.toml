@@ -12,4 +12,4 @@ ignorePatterns = ["test/manual/", "README.md"]
 
 [lint]
 maxWarnings = 0
-ignorePatterns = ["dist/", "coverage/"]
+ignorePatterns = ["dist/", "coverage/", "site/"]

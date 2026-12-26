@@ -5,12 +5,21 @@
     "": {
       "name": "print-js",
       "devDependencies": {
+        "@fontsource-variable/atkinson-hyperlegible-mono": "6.0.0",
+        "@fontsource-variable/atkinson-hyperlegible-next": "6.0.0",
+        "@fontsource-variable/doto": "6.0.0",
         "@types/bun": "1.5.0",
         "happy-dom": "21.0.4",
       },
     },
   },
   "packages": {
+    "@fontsource-variable/atkinson-hyperlegible-mono": ["@fontsource-variable/atkinson-hyperlegible-mono@6.0.0", "", {}, "sha512-APQCMD2UqhVzEke3OT5FBdYo6h3C9mfXcpWxZlZ0dwOe3fIOPl2Y77xS02H9oMhhkV7PHRhaEMSRj3icUCbWiQ=="],
+
+    "@fontsource-variable/atkinson-hyperlegible-next": ["@fontsource-variable/atkinson-hyperlegible-next@6.0.0", "", {}, "sha512-M9xWukv2Kd9AdsxTAsU7DlKJxhOz2qFlGgrinkBxEWAD/IO0YUWUo3rHmQfWO+YWwPiNgd3YN9NsVs6/+NvN4w=="],
+
+    "@fontsource-variable/doto": ["@fontsource-variable/doto@6.0.0", "", {}, "sha512-6cYKfO/441DDS3zZAAXf97EJNVHLmF4cep2quULeszYANFgg0OWgZ4j4QFO1x4AI6bxNT4SowFIYXO0NYlgCTg=="],
+
     "@types/bun": ["@types/bun@1.5.0", "", { "dependencies": { "bun-types": "1.5.0" } }, "sha512-0M9ZFP/obsQnRCvch2JAtu4i4NOCs3Joij6C/vIeAnAql2Af90NZbgrFIOY/5KCZPQ0ModYyEfF6iCD95zsawQ=="],
 
     "@types/node": ["@types/node@26.6.12", "", { "dependencies": { "undici-types": "~8.9.0" } }, "sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg=="],
