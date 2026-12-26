@@ -67,6 +67,18 @@ describe('Html', () => {
     expect(params.printableElement!.querySelector('select')!.value).toBe('2')
   })
 
+  it('copies the canvas content', () => {
+    document.body.innerHTML = '<div id="test"><canvas></canvas></div>'
+    const drawImage = mock()
+    const getContext = spyOn(window.HTMLCanvasElement.prototype, 'getContext')
+    getContext.mockReturnValue({ drawImage } as unknown as ReturnType<HTMLCanvasElement['getContext']>)
+    const params = createParams({ printable: 'test', scanStyles: false })
+    Html.print(params, createFrame())
+    expect(getContext.mock.contexts[0]).toBe(params.printableElement!.querySelector('canvas')!)
+    expect(getContext).toHaveBeenCalledWith('2d')
+    expect(drawImage).toHaveBeenCalledWith(document.querySelector('canvas'), 0, 0)
+  })
+
   it('inlines computed styles when scanStyles is on', () => {
     document.body.innerHTML = '<div id="test" style="display: flex"></div>'
     const params = createParams({ printable: 'test' })

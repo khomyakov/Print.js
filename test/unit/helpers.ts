@@ -51,3 +51,8 @@ export function createFrame(id = 'printJS'): HTMLIFrameElement {
   frame.srcdoc = '<html><head></head><body></body></html>'
   return frame
 }
+
+// Closes the print dialog of pending jobs, so that their listeners don't run in later tests
+export function closePrintDialog(): void {
+  for (const event of ['focus', 'mouseover']) window.dispatchEvent(new window.Event(event))
+}

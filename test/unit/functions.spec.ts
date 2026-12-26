@@ -9,7 +9,8 @@ import {
   collectStyles,
   isRawHTML
 } from '../../src/js/functions'
-import { createFrame, createParams } from './helpers'
+import Modal from '../../src/js/modal'
+import { closePrintDialog, createFrame, createParams } from './helpers'
 
 describe('addWrapper()', () => {
   it('add a div wrapper to a raw html', () => {
@@ -80,6 +81,7 @@ describe('collectStyles()', () => {
   })
 
   afterEach(() => {
+    mock.restore()
     element.remove()
   })
 
@@ -98,6 +100,21 @@ describe('collectStyles()', () => {
     }
   })
 
+  it('leaves out styles without a value', () => {
+    spyOn(window, 'getComputedStyle').mockReturnValue(
+      Object.assign(['display', 'width'], {
+        getPropertyValue: (name: string) => (name === 'width' ? '10px' : '')
+      }) as unknown as CSSStyleDeclaration
+    )
+    const style = collectStyles(element, createParams())
+    expect(style).toBe('width:10px;max-width: 800px !important; font-size: 12pt !important;')
+  })
+
+  it('uses the global window when the document has none', () => {
+    spyOn(document, 'defaultView', 'get').mockReturnValue(null)
+    expect(collectStyles(element, createParams())).toContain('display:flex;')
+  })
+
   it('collects every style with a wildcard', () => {
     for (const targetStyles of ['*', ['*']]) {
       const style = collectStyles(element, createParams({ targetStyle: [], targetStyles }))
@@ -113,6 +130,7 @@ describe('cleanUp()', () => {
   })
 
   afterEach(() => {
+    closePrintDialog()
     mock.restore()
     jest.useRealTimers()
     document.body.innerHTML = ''
@@ -135,6 +153,33 @@ describe('cleanUp()', () => {
     cleanUp(createParams())
     window.dispatchEvent(new window.Event('mouseover'))
     expect(document.getElementById('printJS')).toBeNull()
+  })
+
+  it('closes the modal, runs the loading end hook and releases the blob url', () => {
+    const revokeObjectURL = spyOn(window.URL, 'revokeObjectURL').mockImplementation(() => {})
+    const onLoadingEnd = mock()
+    Modal.show(createParams())
+    cleanUp(createParams({ showModal: true, printable: 'blob:test', onLoadingEnd }))
+    expect(document.getElementById('printJS-Modal')).toBeNull()
+    expect(onLoadingEnd).toHaveBeenCalledTimes(1)
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:test')
+  })
+
+  it('releases the blob url when there is a loading start hook', () => {
+    const revokeObjectURL = spyOn(window.URL, 'revokeObjectURL').mockImplementation(() => {})
+    cleanUp(createParams({ printable: 'blob:test' }))
+    expect(revokeObjectURL).not.toHaveBeenCalled()
+    cleanUp(createParams({ printable: 'blob:test', onLoadingStart: () => {} }))
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:test')
+  })
+
+  it('copes with a frame that is already gone', () => {
+    spyOn(Browser, 'isChrome').mockReturnValue(true)
+    document.getElementById('printJS')!.remove()
+    const onPrintDialogClose = mock()
+    cleanUp(createParams({ onPrintDialogClose }))
+    window.dispatchEvent(new window.Event('focus'))
+    expect(onPrintDialogClose).toHaveBeenCalledTimes(1)
   })
 
   it('delays removing the frame', () => {

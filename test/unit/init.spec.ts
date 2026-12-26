@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, type Mock, mock, spyOn } from 'bun:test'
+import Browser from '../../src/js/browser'
 import Html from '../../src/js/html'
 import Image from '../../src/js/image'
 import Init from '../../src/js/init'
@@ -68,6 +69,22 @@ describe('Init Module', () => {
       expect(params.fallbackPrintable).toBe('test')
     })
 
+    it('takes a fallback for the printable', () => {
+      Init.init({ printable: 'blob:test', fallbackPrintable: '/test.pdf' })
+      const [params] = received('pdf')
+      expect(params.printable).toBe('blob:test')
+      expect(params.fallbackPrintable).toBe('/test.pdf')
+    })
+
+    it('has default callbacks that throw errors and ignore other events', () => {
+      Init.init('/test.pdf')
+      const [params] = received('pdf')
+      const error = new Error('Failed')
+      expect(() => params.onError(error)).toThrow(error)
+      expect(params.onPrintDialogClose()).toBeUndefined()
+      expect(params.onIncompatibleBrowser()).toBeUndefined()
+    })
+
     it('does not modify the configuration object', () => {
       const configuration: Configuration = { printable: 'test', type: 'html', css: 'a.css' }
       Init.init(configuration)
@@ -89,6 +106,14 @@ describe('Init Module', () => {
       expect(frame.tagName).toBe('IFRAME')
       expect(frame.id).toBe('my-frame')
       expect(frame.getAttribute('style')).toContain('visibility: hidden')
+    })
+
+    it('is transparent instead of hidden in Firefox', () => {
+      spyOn(Browser, 'isFirefox').mockReturnValue(true)
+      Init.init('test', 'html')
+      const style = received('html')[1].getAttribute('style')
+      expect(style).toContain('opacity: 0')
+      expect(style).not.toContain('visibility')
     })
 
     it('replaces a frame left over from a previous job', () => {
@@ -113,6 +138,39 @@ describe('Init Module', () => {
       Init.init({ printable: 'test', type: 'html', css: ['a.css', 'b.css'] })
       const { srcdoc } = received('html')[1]
       expect(srcdoc).toContain('<link rel="stylesheet" href="a.css"><link rel="stylesheet" href="b.css">')
+    })
+  })
+
+  describe('pdf jobs in Internet Explorer', () => {
+    let open: Mock<typeof window.open>
+
+    beforeEach(() => {
+      spyOn(Browser, 'isIE').mockReturnValue(true)
+      spyOn(console, 'info').mockImplementation(() => {})
+      open = spyOn(window, 'open')
+    })
+
+    it('open the fallback in a new window instead of printing', () => {
+      const focus = mock()
+      open.mockReturnValue({ focus } as unknown as Window)
+      const onIncompatibleBrowser = mock()
+      Init.init({ printable: 'blob:test', fallbackPrintable: '/test.pdf', onIncompatibleBrowser })
+      expect(open).toHaveBeenCalledWith('/test.pdf', '_blank')
+      expect(focus).toHaveBeenCalledTimes(1)
+      expect(onIncompatibleBrowser).toHaveBeenCalledTimes(1)
+      expect(spies.pdf).not.toHaveBeenCalled()
+    })
+
+    it('report a blocked window, close the modal and run the loading end hook', () => {
+      open.mockReturnValue(null)
+      const onError = mock()
+      const onIncompatibleBrowser = mock()
+      const onLoadingEnd = mock()
+      Init.init({ printable: '/test.pdf', showModal: true, onError, onIncompatibleBrowser, onLoadingEnd })
+      expect(onError).toHaveBeenCalledWith(expect.any(TypeError))
+      expect(onIncompatibleBrowser).not.toHaveBeenCalled()
+      expect(document.getElementById('printJS-Modal')).toBeNull()
+      expect(onLoadingEnd).toHaveBeenCalledTimes(1)
     })
   })
 

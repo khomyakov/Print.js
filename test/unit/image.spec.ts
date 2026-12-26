@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, type Mock, mock, spyOn } from 'bun:test'
+import Browser from '../../src/js/browser'
 import Image from '../../src/js/image'
 import type { PrintModule } from '../../src/js/params'
 import Print from '../../src/js/print'
@@ -28,6 +29,22 @@ describe('Image', () => {
     expect(images[0]!.getAttribute('src')).toBe('a.jpg')
     expect(images[0]!.getAttribute('style')).toBe('max-width: 100%;')
     expect(send).toHaveBeenCalledWith(params, frame)
+  })
+
+  it('uses fully qualified urls in Firefox', () => {
+    spyOn(Browser, 'isFirefox').mockReturnValue(true)
+    // An image that resolves its src like browsers do
+    const image = document.createElement('img')
+    Object.defineProperty(image, 'src', {
+      get: () => new URL(image.getAttribute('src')!, 'http://localhost/').href,
+      set: (src: string) => image.setAttribute('src', src)
+    })
+    const createElement = document.createElement.bind(document)
+    spyOn(document, 'createElement').mockImplementation(((name: string) =>
+      name === 'img' ? image : createElement(name)) as typeof document.createElement)
+    const params = createParams({ printable: 'a.jpg', type: 'image' })
+    Image.print(params, createFrame())
+    expect(params.printableElement!.querySelector('img')!.getAttribute('src')).toBe('http://localhost/a.jpg')
   })
 
   it('prints several images between header and footer', () => {
