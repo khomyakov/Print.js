@@ -1,7 +1,7 @@
 {
   "name": "@khomyakov/print-js",
   "homepage": "https://khomyakov.github.io/Print.js/",
-  "description": "Print PDFs, images, JSON data and parts of a web page from the browser. Written in TypeScript, without dependencies.",
+  "description": "Print PDFs, images, HTML elements, and JSON tables directly from the browser. Zero dependencies, written in TypeScript.",
   "version": "2.0.0",
   "main": "dist/print.js",
   "module": "dist/print.mjs",

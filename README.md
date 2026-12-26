@@ -5,15 +5,15 @@
 [![npm](https://img.shields.io/npm/v/@khomyakov/print-js.svg)](https://www.npmjs.com/package/@khomyakov/print-js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-brightgreen.svg)](LICENSE)
 
-Print a PDF, an image, a table of JSON data or one element of your page, without leaving it.
+Print PDFs, images, HTML elements, or JSON tables straight from the browser without leaving the page.
 
-One function, `printJS()`, prepares the document in a hidden frame and opens the browser's print dialog. The library is written in TypeScript, works as an ES module or a script tag, and has no dependencies. If you use `print-js` 1.6 now, see [how to upgrade](#upgrade-from-print-js-16).
+You call a single function, `printJS()`, which prepares your content in a hidden iframe and opens the browser's print dialog. It's written in TypeScript with zero runtime dependencies, and works both as an ES module and via a plain `<script>` tag. Already using `print-js` 1.6? Check out the [upgrade guide](#upgrading-from-print-js-16).
 
 **[Documentation and live examples](https://khomyakov.github.io/Print.js/)**
 
-[![The documentation page, with a delivery note that can be printed on its own](docs/screenshot.png)](https://khomyakov.github.io/Print.js/)
+[![Print.js documentation page showing a printable delivery note demo](docs/screenshot.png)](https://khomyakov.github.io/Print.js/)
 
-## Install
+## Installation
 
 ```bash
 npm install @khomyakov/print-js
@@ -23,29 +23,29 @@ npm install @khomyakov/print-js
 import printJS from '@khomyakov/print-js'
 ```
 
-Or load it with a script tag, which defines `window.printJS`:
+Prefer a `<script>` tag? Load it from a CDN to expose `window.printJS`:
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/@khomyakov/print-js@2/dist/print.js"></script>
 ```
 
-If you use `showModal`, also load `@khomyakov/print-js/dist/print.css`.
+If you enable the loading overlay (`showModal: true`), include `@khomyakov/print-js/dist/print.css` as well.
 
-The library runs in browsers that support ES2020: Chrome and Edge 80, Firefox 74, Safari 13.1, or later.
+Requires a browser with ES2020 support (Chrome 80+, Edge 80+, Firefox 74+, Safari 13.1+).
 
-## Use
+## Usage
 
 ```js
-// A PDF. Relative addresses start at the root of the site.
+// Print a PDF (relative paths resolve from the site root)
 printJS('/files/report.pdf')
 
-// An element of the page, by id
+// Print a page element by its ID
 printJS('invoice', 'html')
 
-// Images
+// Print one or more images
 printJS({ printable: ['/images/1.jpg', '/images/2.jpg'], type: 'image', header: 'Photos' })
 
-// JSON data as a table. Values are inserted as HTML, so escape untrusted text.
+// Print JSON data as a table (values are rendered as HTML, so escape untrusted input)
 printJS({
   printable: [{ name: 'Ann', address: { city: 'Oslo' } }],
   type: 'json',
@@ -55,7 +55,7 @@ printJS({
   ]
 })
 
-// HTML that is not on the page
+// Print a raw HTML string
 printJS({ printable: '<h1>Shelf 14</h1>', type: 'raw-html', style: 'h1 { font-size: 72pt }' })
 ```
 
@@ -65,178 +65,178 @@ printJS({ printable: '<h1>Shelf 14</h1>', type: 'raw-html', style: 'h1 { font-si
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| `printable` | required | Address of a PDF or image, id of an element or the element itself, array of objects, or HTML string. Images also accept a list. |
-| `type` | `'pdf'` | `'pdf'`, `'html'`, `'image'`, `'json'` or `'raw-html'`. |
-| `base64` | `false` | The PDF in `printable` is base64 data. |
-| `documentTitle` | `'Document'` | Title of the printed document, which browsers show in the page header. Not used for PDFs. |
-| `ignoreElements` | `[]` | Id, or list of ids, of elements to leave out when printing an element. |
+| `printable` | required | URL of a PDF or image (images also accept an array of URLs), a DOM element or its ID, an array of objects, or an HTML string. |
+| `type` | `'pdf'` | Type of content to print: `'pdf'`, `'html'`, `'image'`, `'json'`, or `'raw-html'`. |
+| `base64` | `false` | Set to `true` when `printable` holds a base64-encoded PDF. |
+| `documentTitle` | `'Document'` | Title set on the printed document, which browsers typically display in the page header. Ignored for PDFs. |
+| `ignoreElements` | `[]` | An element ID, or array of IDs, to leave out when printing HTML. |
 
 ### Header and footer
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| `header` | none | Text or HTML above the content. Not used for PDFs. |
-| `headerStyle` | `'font-weight: 300;'` | Inline CSS of a text header. |
-| `footer` | none | Text or HTML below the content. It appears once, at the end. Not used for PDFs. |
-| `footerStyle` | `'font-weight: 300;'` | Inline CSS of a text footer. |
+| `header` | none | Plain text or HTML placed above the printed content. Ignored for PDFs. |
+| `headerStyle` | `'font-weight: 300;'` | Inline CSS applied to a plain-text header. |
+| `footer` | none | Plain text or HTML placed once at the very end of the printed content. Ignored for PDFs. |
+| `footerStyle` | `'font-weight: 300;'` | Inline CSS applied to a plain-text footer. |
 
 ### Styles
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| `scanStyles` | `true` | Copy the styles of a printed element from the page. Turn it off when you use `css` or `style` instead. |
-| `targetStyles` | `['border', 'box', 'break', 'text-decoration']` | Copy every style whose name contains one of these values. `['*']` copies all styles. |
-| `targetStyle` | `['clear', 'display', 'width', 'min-width', 'height', 'min-height', 'max-height']` | Copy the styles with exactly these names. |
-| `css` | none | Address, or list of addresses, of stylesheets to load in the printed document. Not used for PDFs. |
-| `style` | none | CSS to add to the printed document. Not used for PDFs. |
-| `maxWidth` | `800` | Maximum width in pixels of a printed element. Applies when `scanStyles` is on. |
-| `font_size` | `'12pt'` | Font size of all text in a printed element. Applies when `scanStyles` is on. |
-| `imageStyle` | `'max-width: 100%;'` | Inline CSS of each printed image. |
+| `scanStyles` | `true` | Copies computed styles from the page when printing an HTML element. Turn this off if you're providing your own styles via `css` or `style`. |
+| `targetStyles` | `['border', 'box', 'break', 'text-decoration']` | Copies any CSS property whose name contains one of these substrings. Pass `['*']` to copy all styles. |
+| `targetStyle` | `['clear', 'display', 'width', 'min-width', 'height', 'min-height', 'max-height']` | Copies CSS properties that match these exact names. |
+| `css` | none | URL (or array of URLs) of stylesheets to load in the printed document. Ignored for PDFs. |
+| `style` | none | Custom CSS string injected into the printed document. Ignored for PDFs. |
+| `maxWidth` | `800` | Maximum width in pixels for printed HTML content. Only applies when `scanStyles` is enabled. |
+| `font_size` | `'12pt'` | Base font size for printed HTML content. Only applies when `scanStyles` is enabled. |
+| `imageStyle` | `'max-width: 100%;'` | Inline CSS applied to each printed image. |
 
 ### JSON tables
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| `properties` | required for JSON | Fields to print: names, or objects with `field`, `displayName` and an optional `columnSize` such as `'20%'`. |
-| `gridHeaderStyle` | `'font-weight: bold; padding: 5px; border: 1px solid #dddddd;'` | Inline CSS of the header cells. |
-| `gridStyle` | `'border: 1px solid lightgray; margin-bottom: -1px;'` | Inline CSS of the data cells. |
-| `repeatTableHeader` | `true` | Repeat the table header on every page. |
+| `properties` | required for JSON | Columns to print: field names, or objects with `field`, `displayName`, and an optional `columnSize` (such as `'20%'`). |
+| `gridHeaderStyle` | `'font-weight: bold; padding: 5px; border: 1px solid #dddddd;'` | Inline CSS for the table header cells. |
+| `gridStyle` | `'border: 1px solid lightgray; margin-bottom: -1px;'` | Inline CSS for the table data cells. |
+| `repeatTableHeader` | `true` | Repeats the table header row at the top of every printed page. |
 
 ### Loading and callbacks
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| `showModal` | `false` | Cover the page with a message while the document loads. Needs `print.css`. |
-| `modalMessage` | `'Retrieving Document...'` | Text of that message. |
-| `onLoadingStart` | none | Called when loading starts. |
-| `onLoadingEnd` | none | Called when the document is ready to print, or failed to load. |
-| `onPrintDialogClose` | none | Called when the page is active again after the print dialog. It does not tell you whether the user printed. |
-| `onError` | throws the error | Called with the error, for example when an image to print does not load. For a PDF that fails to load, also with the `XMLHttpRequest`. |
-| `frameId` | `'printJS'` | Id of the hidden frame that holds the printed document. |
-| `frameRemoveDelay` | none | Milliseconds to keep that frame after the dialog closes. Helps with Chrome's `--kiosk-printing` mode. |
+| `showModal` | `false` | Shows a full-page loading overlay while the document prepares. Requires `print.css`. |
+| `modalMessage` | `'Retrieving Document...'` | Text displayed inside the loading overlay. |
+| `onLoadingStart` | none | Runs when the document starts loading. |
+| `onLoadingEnd` | none | Runs once the document is ready to print, or if loading fails. |
+| `onPrintDialogClose` | none | Runs when focus returns to the page after the print dialog closes. Browsers don't report whether the user actually printed or canceled. |
+| `onError` | throws the error | Called when something fails, such as an image that can't be loaded. When a PDF request fails, the `XMLHttpRequest` is passed as the second argument. |
+| `frameId` | `'printJS'` | ID given to the hidden iframe that renders the printed document. |
+| `frameRemoveDelay` | none | Milliseconds to wait before removing the hidden iframe after the dialog closes. Helpful for Chrome's `--kiosk-printing` mode. |
 
-These options from version 1 are still accepted but have no effect: `fallbackPrintable`, `font`, `honorColor`, `honorMarginPadding`, `onIncompatibleBrowser` and `onPdfOpen`.
+For backwards compatibility, these version 1 options are still accepted without error, though they no longer have any effect: `fallbackPrintable`, `font`, `honorColor`, `honorMarginPadding`, `onIncompatibleBrowser`, and `onPdfOpen`.
 
-## Compared with print-js 1.6.0
+## How it compares to print-js 1.6.0
 
-Version 2.0.0 of `@khomyakov/print-js`, measured against `print-js` 1.6.0.
+Here's how `@khomyakov/print-js` 2.0.0 stacks up against `print-js` 1.6.0.
 
-### Size
-
-| | print-js 1.6.0 | Version 2.0.0 |
-| --- | --- | --- |
-| `dist/print.js`, for script tags | 38.7 kB, 9.0 kB gzipped | 10.9 kB, 4.5 kB gzipped |
-| Added to an app by webpack, minified | 14.3 kB, 4.7 kB gzipped | 10.2 kB, 4.1 kB gzipped |
-| `dist/print.css` | 2.2 kB, 0.7 kB gzipped | 1.1 kB, 0.5 kB gzipped |
-| npm package, unpacked | 128 kB | 163 kB, with two source maps |
-| Runtime dependencies | none | none |
-
-Version 1.6.0 ships `print.js` unminified, so the webpack row is the fairer comparison of code size.
-
-### Time until the document is ready to print
+### Bundle size
 
 | | print-js 1.6.0 | Version 2.0.0 |
 | --- | --- | --- |
-| Element, table of 200 rows | 315 ms | 74 ms |
-| The same element with `targetStyles: []` | 320 ms | 26 ms |
-| The same element with `targetStyles: ['*']` | 986 ms | 370 ms |
-| Image, 43 kB | 513 ms | 14 ms |
-| PDF, 90 kB | 25 ms | 25 ms |
-| JSON table, 10,000 rows | about 75 ms | about 75 ms |
-| Wait before the print dialog opens | none | 1 s |
+| `dist/print.js` (for `<script>` tags) | 38.7 kB (9.0 kB gzip) | 10.9 kB (4.5 kB gzip) |
+| Added to a webpack bundle (minified) | 14.3 kB (4.7 kB gzip) | 10.2 kB (4.1 kB gzip) |
+| `dist/print.css` | 2.2 kB (0.7 kB gzip) | 1.1 kB (0.5 kB gzip) |
+| Unpacked npm package | 128 kB | 163 kB (includes two source maps) |
+| Runtime dependencies | None | None |
 
-Version 2 waits one second after the document is ready before it opens the print dialog. So although it prepares documents faster, the dialog still appears 0.4 to 1 second later than in 1.6.0 in these tests.
+Because 1.6.0 ships `print.js` unminified, the webpack row is the fairer comparison of actual code size.
 
-Times are medians of 11 first prints in Chromium 159 on a 4-core Linux server, with the print dialog replaced by an empty function. Your times will differ, but the ratios for the element prints were similar in a second test that alternated both versions on one page. Both versions made the same markup for the same styles.
-
-### Features
+### Time to prepare the document
 
 | | print-js 1.6.0 | Version 2.0.0 |
 | --- | --- | --- |
-| Module formats | UMD | UMD and ES module |
-| Browsers | built as ES5, for old browsers too | ES2020: from about 2020 |
-| Borders, shadows and underlines of a printed element | only with `targetStyles: ['*']` | kept by default |
-| `footer` and `frameRemoveDelay` options | no | yes |
-| `header` for raw HTML | ignored | yes |
-| `ignoreElements` with a single id | also drops elements without an id | works |
-| Base64 PDF with a `data:` prefix | throws an error | works |
-| Image that does not load | never prints, no error | calls `onError` |
-| Element with an image that does not load | never prints | prints without the image |
-| Element with an off-screen `loading="lazy"` image | never prints | works |
-| `showModal` when the element does not exist | message stays open | message closes |
-| Printing the same `blob:` address twice with `showModal` | fails the second time | works |
+| HTML element (200-row table) | 315 ms | 74 ms |
+| Same element with `targetStyles: []` | 320 ms | 26 ms |
+| Same element with `targetStyles: ['*']` | 986 ms | 370 ms |
+| Image (43 kB) | 513 ms | 14 ms |
+| PDF (90 kB) | 25 ms | 25 ms |
+| JSON table (10,000 rows) | ~75 ms | ~75 ms |
+| Delay before opening the print dialog | None | 1 s |
 
-## Upgrade from print-js 1.6
+Version 2 intentionally waits 1 second after the document finishes loading before opening the print dialog. Even though preparing the document is much faster, the dialog opens 0.4 to 1 second later than in 1.6.0 in these tests.
 
-Version 2 keeps the same function and options. Replace the package:
+Numbers are medians of 11 cold runs in Chromium 159 on a 4-core Linux machine, with the print dialog stubbed out. Your exact timings will vary, though a second test alternating both versions on the same page showed similar speedups for HTML printing. Both versions generated identical markup for the same style settings.
+
+### Features and fixes
+
+| | print-js 1.6.0 | Version 2.0.0 |
+| --- | --- | --- |
+| Module formats | UMD only | UMD and ES module |
+| Browser support | Compiled to ES5 (legacy browsers included) | ES2020 (browsers from ~2020 onward) |
+| Element borders, shadows, and underlines | Only copied with `targetStyles: ['*']` | Preserved by default |
+| `footer` and `frameRemoveDelay` options | No | Yes |
+| `header` option for `raw-html` | Ignored | Supported |
+| `ignoreElements` with a single ID | Accidentally drops elements without an ID | Works properly |
+| Base64 PDF with a `data:` prefix | Throws an error | Works |
+| Broken image (`type: 'image'`) | Hangs silently | Calls `onError` |
+| Broken image inside an HTML element | Hangs forever | Prints without the broken image |
+| Off-screen `loading="lazy"` image in an HTML element | Hangs forever | Loads and prints |
+| `showModal` when target element doesn't exist | Modal stays stuck open | Modal closes cleanly |
+| Printing the same `blob:` URL twice with `showModal` | Fails on the second print | Works |
+
+## Upgrading from print-js 1.6
+
+The `printJS()` function and its options remain the same. Start by swapping the package:
 
 ```bash
 npm uninstall print-js
 npm install @khomyakov/print-js
 ```
 
-These are the changes that can affect you:
+A few changes to watch out for when migrating:
 
-- Import from `@khomyakov/print-js`, with `import printJS from`, not `import * as printJS from`.
-- Printed elements keep their borders, shadows and underlines. To print without them as before, pass `targetStyles: []`.
-- Internet Explorer and browsers from before about 2020 are not supported.
+- Import from `@khomyakov/print-js` using a default import (`import printJS from '@khomyakov/print-js'`), not `import * as printJS`.
+- Printed HTML elements now keep their borders, shadows, and underlines by default. Pass `targetStyles: []` if you want the old output.
+- Internet Explorer and browsers released before ~2020 are no longer supported.
 
-The [changelog](CHANGELOG.md) lists everything.
+See the [changelog](CHANGELOG.md) for the complete list of changes.
 
-## Contribute
+## Contributing
 
-Report bugs and suggest features in the [issue tracker](https://github.com/khomyakov/Print.js/issues). A small example that shows the problem helps a lot. For pull requests, please keep commits small, with clear messages, and keep the library lightweight.
+Found a bug or have a feature request? Open an issue in the [issue tracker](https://github.com/khomyakov/Print.js/issues) (a small reproduction always helps). For pull requests, please keep commits small with clear messages, and help keep the library lightweight.
 
-### Set up
+### Local setup
 
-The library is written in TypeScript. [Bun](https://bun.com) 1.5 or later builds, tests, type checks, lints and formats it.
+The codebase is written in TypeScript and uses [Bun](https://bun.com) 1.5 or newer for building, testing, type-checking, linting, and formatting.
 
 ```bash
 bun install
 bun run build
 ```
 
-The build writes these files to `dist`:
+Building outputs these files into `dist/`:
 
-| File                        | Contents                                          |
-| --------------------------- | ------------------------------------------------- |
-| `print.js`                  | UMD bundle for script tags, `require()` and AMD   |
-| `print.mjs`                 | ES module                                         |
-| `print.css`                 | Styles of the loading modal                       |
-| `print.d.ts`, `print.d.mts` | Type declarations for `require()` and `import`    |
+| File | Contents |
+| --- | --- |
+| `print.js` | UMD bundle for `<script>` tags, `require()`, and AMD |
+| `print.mjs` | ES module bundle |
+| `print.css` | Stylesheet for the loading modal |
+| `print.d.ts`, `print.d.mts` | TypeScript declarations for `require()` and `import` |
 
-### Tests
+### Tests and checks
 
-To run the unit tests, or run them with a coverage report:
+Run the unit tests or generate a coverage report:
 
 ```bash
 bun run test
 bun run coverage
 ```
 
-The coverage run also writes `coverage/lcov.info`. It fails unless the tests cover every line and function in `src`, and so does CI.
+Running with coverage also writes `coverage/lcov.info`. Both the local coverage script and CI require 100% line and function coverage across `src/`.
 
-To check types, code style and formatting:
+Check types, linting, and formatting:
 
 ```bash
 bun run typecheck
 bun run lint
 ```
 
-`bun run format` fixes most style issues.
+Run `bun run format` to fix most formatting and lint issues automatically.
 
-To manually test the library features:
+To test changes interactively in a browser:
 
 ```bash
 bun run start
 ```
 
-This serves `test/manual/index.html` at `http://localhost:8080/test/manual/` and rebuilds the library when a source file changes.
+This serves `test/manual/index.html` at `http://localhost:8080/test/manual/` and rebuilds the library automatically whenever a source file changes.
 
-### Documentation
+### Documentation site
 
-The documentation page is in `docs`. `bun run docs` serves it with live reload, and `bun run docs:build` writes it to `site`. GitHub Actions publishes it from the `master` branch.
+The docs site lives in `docs/`. Run `bun run docs` to preview it locally with live reload, or `bun run docs:build` to build it into `site/`. GitHub Actions deploys it automatically from the `master` branch.
 
 ## License
 
-Released under the [MIT License](LICENSE). Based on [Print.js 1.6](https://github.com/crabbly/Print.js).
+MIT licensed. See [LICENSE](LICENSE). Forked from [Print.js 1.6](https://github.com/crabbly/Print.js).

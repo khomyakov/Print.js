@@ -3,14 +3,14 @@ import samplePdf from './sample.pdf'
 
 const status = document.getElementById('status')!
 
-// Print.js resolves relative PDF addresses from the root of the site, but this page can be in a folder
+// Print.js resolves relative PDF paths from the site root, while this page may be hosted under a subpath
 const pdf = new URL(samplePdf, document.baseURI).href
 
 const onError = () => {
-  status.textContent = 'The PDF did not load. Check your connection and try again.'
+  status.textContent = "Couldn't load the PDF. Check your connection and try again."
 }
 
-// Each example does what the code beside its button shows
+// Each demo handler matches the code snippet next to its button
 const examples: Record<string, () => void> = {
   note: () =>
     printJS({

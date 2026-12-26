@@ -2,43 +2,43 @@
 
 ## 2.0.0 (unreleased)
 
-The first release published as `@khomyakov/print-js`. Changes are relative to `print-js` 1.6.0.
+First release published under `@khomyakov/print-js`. All changes below are relative to `print-js` 1.6.0.
 
 ### Breaking changes
 
-- The package is called `@khomyakov/print-js`. Replace `print-js` in your `package.json` and imports.
-- The library is built for browsers that support ES2020. Internet Explorer and other browsers from before about 2020 can no longer run it.
-- Bundlers now load an ES module build, so `import * as printJS from '@khomyakov/print-js'` no longer gives a callable function. Use `import printJS from '@khomyakov/print-js'`.
-- HTML prints keep borders, box shadows and text decorations, because the default `targetStyles` now work. These styles are inlined, so they win over rules passed in `css` or `style` unless those rules use `!important`. Pass `targetStyles: []` to get the previous output.
-- The package has an `exports` map. The package itself, `dist/print` and the files in `dist/` can be imported, but files in `src` can't.
-- The source map is called `print.js.map` instead of `print.map`.
-- The Bower manifest is gone.
+- Renamed the package to `@khomyakov/print-js`. Update your `package.json` and import paths.
+- Targeted ES2020 browsers. Internet Explorer and browsers released before ~2020 are no longer supported.
+- Bundlers now resolve the ES module build, so `import * as printJS from '@khomyakov/print-js'` no longer returns a callable function. Use a default import (`import printJS from '@khomyakov/print-js'`) instead.
+- Printed HTML elements now keep their borders, box shadows, and text decorations because the default `targetStyles` work properly. Because those styles are inlined, they override rules passed in `css` or `style` unless those rules use `!important`. Pass `targetStyles: []` to restore the old output.
+- Added an `exports` map to `package.json`. You can still import the package root, `dist/print`, and files in `dist/`, but direct imports from `src/` are no longer exposed.
+- Renamed the source map from `print.map` to `print.js.map`.
+- Removed Bower support (`bower.json`).
 
 ### Added
 
-- `footer` and `footerStyle` options, which work like `header` and `headerStyle`.
-- `frameRemoveDelay` option, which keeps the print frame for the given number of milliseconds after the print dialog closes.
-- `header` for the `raw-html` type.
-- ES module build in `dist/print.mjs`.
-- Type declarations generated from the TypeScript sources, for both `import` and `require()`.
+- Added `footer` and `footerStyle` options, working just like `header` and `headerStyle`.
+- Added `frameRemoveDelay` to keep the hidden print iframe around for a set number of milliseconds after the print dialog closes.
+- Added `header` support for `raw-html` prints.
+- Added an ES module build (`dist/print.mjs`).
+- Generated TypeScript type declarations from source for both `import` and `require()`.
 
 ### Fixed
 
-- `targetStyles` matches every style whose name contains one of the values. Before, only `'*'` had an effect.
-- `ignoreElements` accepts a single id. Before, a string left out every element without an id.
-- Base64 PDFs can start with a data URL prefix such as `data:application/pdf;base64,`.
-- PDF printing works in Firefox 110 and later.
-- Clicking the page or moving the mouse in the second before the print dialog opens no longer cancels the print.
-- An image that does not load no longer blocks the print forever. Image prints call `onError`, other prints go on without the image.
-- Images with `loading="lazy"` in a printed element are loaded before printing.
-- The loading modal closes and `onLoadingEnd` runs when the element to print does not exist or the options are invalid.
-- The memory of a printed PDF is released when its frame is removed.
-- A `blob:` address passed as `printable` can be printed more than once. Before, it was revoked after the first print when `showModal` or `onLoadingStart` was set. Revoke it yourself when you are done with it.
-- `onPrintDialogClose` is no longer called when a PDF fails to load, because no dialog opened.
+- Fixed `targetStyles` matching so it copies every CSS property whose name contains one of the configured substrings (previously only `'*'` had any effect).
+- Fixed `ignoreElements` when given a single ID string instead of an array (previously it accidentally stripped every element without an ID).
+- Allowed base64 PDFs to include a data URL prefix such as `data:application/pdf;base64,`.
+- Fixed PDF printing in Firefox 110 and newer.
+- Fixed print jobs getting canceled if you click the page or move the mouse during the second before the print dialog opens.
+- Stopped broken images from hanging print jobs forever: image prints now call `onError`, and HTML prints skip the broken image and carry on.
+- Forced `loading="lazy"` images inside printed HTML elements to load before opening the print dialog.
+- Closed the loading modal and ran `onLoadingEnd` when the target element doesn't exist or options are invalid.
+- Released internal PDF blob URLs when the print iframe is removed so they don't leak memory.
+- Fixed printing the same `blob:` URL more than once when `showModal` or `onLoadingStart` is set. Previously Print.js revoked the caller's blob URL after the first print; revoke it yourself when you're done with it.
+- Stopped calling `onPrintDialogClose` when a PDF fails to load, since no print dialog was opened.
 
 ### Changed
 
-- Printing large elements with `scanStyles` starts several times faster.
-- The print dialog opens one second after the content has loaded.
-- The minified UMD bundle is about 20% smaller than a build of the same sources with the previous toolchain.
-- The sources are written in TypeScript. Bun 1.5 builds, tests, lints and formats them, in place of webpack, Babel, Karma and Standard.
+- Made printing large HTML elements with `scanStyles` several times faster.
+- Added a 1-second delay after content loads before opening the print dialog.
+- Shrank the minified UMD bundle by about 20% compared to building the same code with the old toolchain.
+- Rewrote the library in TypeScript and moved building, testing, linting, and formatting to Bun 1.5 (replacing webpack, Babel, Karma, and Standard).

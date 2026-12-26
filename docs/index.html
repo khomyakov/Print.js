@@ -3,16 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Print.js: print PDFs, images, data and page elements</title>
+    <title>Print.js: Print PDFs, images, HTML, and JSON from the browser</title>
     <meta
       name="description"
-      content="Print a PDF, an image, a table of JSON data or one element of your page without leaving it. Documentation and live examples."
+      content="Print PDFs, images, HTML elements, or JSON tables straight from the browser without leaving the page. Documentation and live examples."
     />
     <meta name="theme-color" content="#a9bbc6" />
     <meta property="og:title" content="Print.js" />
     <meta
       property="og:description"
-      content="Print a PDF, an image, a table of data or one element of your page, without leaving it."
+      content="Print PDFs, images, HTML elements, or JSON tables straight from the browser without leaving the page."
     />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./docs.css" />
@@ -33,8 +33,13 @@
         <h1>Print.js</h1>
         <div class="intro">
           <div>
-            <p class="lead">Print a PDF, an image, a table of data or one element of your page, without leaving it.</p>
-            <p>The delivery note is part of this page. Its button prints the note and nothing else, with this call:</p>
+            <p class="lead">
+              Print PDFs, images, HTML elements, or JSON tables straight from the browser without leaving the page.
+            </p>
+            <p>
+              This delivery note is just a regular element on this page. Clicking the button prints only the note, using
+              this call:
+            </p>
             <pre><code>printJS({
   printable: 'delivery-note',
   type: 'html',
@@ -82,47 +87,47 @@
         <section class="fold" id="start">
           <h2>Install</h2>
           <pre><code>npm install @khomyakov/print-js</code></pre>
-          <p>Yarn, pnpm and Bun work too. Then import the function. TypeScript types are included.</p>
+          <p>Works with Yarn, pnpm, and Bun too. Then import the function (TypeScript types are bundled in).</p>
           <pre><code>import printJS from '@khomyakov/print-js'
 
 printJS('/files/report.pdf')</code></pre>
-          <p>Without a bundler, load the script from a CDN. It defines <code>window.printJS</code>.</p>
+          <p>Not using a bundler? Load it from a CDN with a script tag to expose <code>window.printJS</code>.</p>
           <pre><code>&lt;script src="https://cdn.jsdelivr.net/npm/@khomyakov/print-js@2/dist/print.js"&gt;&lt;/script&gt;</code></pre>
-          <p>If you use <code>showModal</code>, add the stylesheet as well. It styles the loading message.</p>
+          <p>If you use <code>showModal</code>, include the stylesheet too so the loading overlay renders properly.</p>
           <pre><code>import '@khomyakov/print-js/dist/print.css'</code></pre>
           <p>
-            Print.js runs in browsers that support ES2020: Chrome and Edge 80, Firefox 74, Safari 13.1, or later. It
-            does not run in Internet Explorer.
+            Print.js works in browsers with ES2020 support (Chrome 80+, Edge 80+, Firefox 74+, Safari 13.1+). Internet
+            Explorer isn't supported.
           </p>
         </section>
 
         <section class="fold" id="print">
           <h2>Examples</h2>
           <p>
-            <code>printJS</code> takes a source and a type, or one object with <a href="#options">options</a>. The
-            buttons open your browser's print dialog. You can cancel it.
+            Pass <code>printJS</code> a source and a type, or an <a href="#options">options</a> object. Each button
+            below opens your browser's real print dialog (feel free to cancel it after previewing).
           </p>
 
           <div class="example" id="pdf">
             <div>
               <h3>PDF</h3>
-              <p>PDF is the default type, so the address is enough.</p>
+              <p>PDF is the default type, so a URL is all you need.</p>
               <p>
-                A relative address starts at the root of the site, not at the current page. A file on another domain has
-                to allow the download with CORS headers.
+                Relative paths resolve from the site root, not the current page. If the PDF lives on another domain,
+                that server needs to allow the request with CORS headers.
               </p>
             </div>
             <div>
               <pre><code>printJS('/files/sample.pdf')</code></pre>
               <button type="button" data-print="pdf">Print PDF</button>
-              <p>Show a message while a large file downloads:</p>
+              <p>Show a loading overlay while a larger file downloads:</p>
               <pre><code>printJS({
   printable: '/files/sample.pdf',
   showModal: true,
   modalMessage: 'Loading the report…'
 })</code></pre>
               <button type="button" data-print="pdf-modal">Print PDF with message</button>
-              <p>Print base64 data, with or without a <code>data:</code> prefix:</p>
+              <p>Or pass base64 data directly, with or without a <code>data:</code> prefix:</p>
               <pre><code>printJS({ printable: base64, type: 'pdf', base64: true })</code></pre>
             </div>
           </div>
@@ -131,19 +136,22 @@ printJS('/files/report.pdf')</code></pre>
             <div>
               <h3>Page element</h3>
               <p>
-                Pass the id of an element, or the element itself. Print.js copies it with its current styles, form
-                selections and canvas drawings.
+                Pass an element's ID or the DOM element itself. Print.js clones it along with its current styles, form
+                values, and canvas drawings.
               </p>
               <p>
-                By default it copies sizes, borders, shadows and text decoration. List more in
+                By default it copies layout sizes, borders, shadows, and text decorations. Add more properties in
                 <code>targetStyles</code>, or pass <code>['*']</code> to copy everything.
               </p>
-              <p>Web fonts are not copied. Load them in the printed document with the <code>css</code> option.</p>
+              <p>
+                Custom web fonts aren't copied automatically. Load them in the printed document using the
+                <code>css</code> option.
+              </p>
             </div>
             <div>
               <pre><code>printJS('delivery-note', 'html')</code></pre>
               <button type="button" data-print="html">Print with default styles</button>
-              <p>Use your own print stylesheet instead of the styles on screen:</p>
+              <p>Prefer your own print stylesheet instead of the on-screen styles?</p>
               <pre><code>printJS({
   printable: 'delivery-note',
   type: 'html',
@@ -157,15 +165,15 @@ printJS('/files/report.pdf')</code></pre>
             <div>
               <h3>Image</h3>
               <p>
-                Pass one address or a list. Printing waits until every image has loaded, so you can show a small version
-                on the page and print the large one.
+                Pass a single image URL or an array of URLs. Print.js waits until every image has finished loading, so
+                you can display a thumbnail on the page and print the full-resolution version.
               </p>
               <img
                 src="./test-chart.svg"
                 id="test-chart"
                 width="1200"
                 height="800"
-                alt="Printer test chart with colour patches, a grey scale and lines of different widths"
+                alt="Printer test chart with color patches, a grayscale ramp, and lines of varying thickness"
               />
             </div>
             <div>
@@ -183,12 +191,12 @@ printJS('/files/report.pdf')</code></pre>
             <div>
               <h3>JSON data</h3>
               <p>
-                Pass an array of objects and the fields to print. Print.js makes a table and repeats its header on every
-                page.
+                Pass an array of objects along with the fields to include. Print.js builds a table and repeats the
+                header row at the top of every page.
               </p>
               <p>
-                Dots reach into nested objects. Values are inserted as HTML, so escape text that comes from other
-                people.
+                Use dot notation to access nested properties. Cell values are inserted as HTML, so make sure to escape
+                any untrusted input.
               </p>
             </div>
             <div>
@@ -215,7 +223,8 @@ printJS({
             <div>
               <h3>Raw HTML</h3>
               <p>
-                Pass markup that is not on the page. The <code>style</code> option takes CSS for the printed document.
+                Print an HTML string that isn't rendered on the page. Pass CSS for the printed output with the
+                <code>style</code> option.
               </p>
             </div>
             <div>
@@ -245,32 +254,35 @@ printJS({
                 <th scope="row"><code>printable</code></th>
                 <td>required</td>
                 <td>
-                  Address of a PDF or image, id of an element or the element itself, array of objects, or HTML string.
-                  Images also accept a list.
+                  URL of a PDF or image (images also accept an array of URLs), a DOM element or its ID, an array of
+                  objects, or an HTML string.
                 </td>
               </tr>
               <tr>
                 <th scope="row"><code>type</code></th>
                 <td><code>'pdf'</code></td>
                 <td>
-                  <code>'pdf'</code>, <code>'html'</code>, <code>'image'</code>, <code>'json'</code> or
-                  <code>'raw-html'</code>.
+                  Type of content to print: <code>'pdf'</code>, <code>'html'</code>, <code>'image'</code>,
+                  <code>'json'</code>, or <code>'raw-html'</code>.
                 </td>
               </tr>
               <tr>
                 <th scope="row"><code>base64</code></th>
                 <td><code>false</code></td>
-                <td>The PDF in <code>printable</code> is base64 data.</td>
+                <td>Set to <code>true</code> when <code>printable</code> holds a base64-encoded PDF.</td>
               </tr>
               <tr>
                 <th scope="row"><code>documentTitle</code></th>
                 <td><code>'Document'</code></td>
-                <td>Title of the printed document, which browsers show in the page header. Not used for PDFs.</td>
+                <td>
+                  Title set on the printed document, which browsers typically display in the page header. Ignored for
+                  PDFs.
+                </td>
               </tr>
               <tr>
                 <th scope="row"><code>ignoreElements</code></th>
                 <td><code>[]</code></td>
-                <td>Id, or list of ids, of elements to leave out when printing an element.</td>
+                <td>An element ID, or array of IDs, to leave out when printing HTML.</td>
               </tr>
             </tbody>
           </table>
@@ -287,22 +299,22 @@ printJS({
               <tr>
                 <th scope="row"><code>header</code></th>
                 <td>none</td>
-                <td>Text or HTML above the content. Not used for PDFs.</td>
+                <td>Plain text or HTML placed above the printed content. Ignored for PDFs.</td>
               </tr>
               <tr>
                 <th scope="row"><code>headerStyle</code></th>
                 <td><code>'font-weight: 300;'</code></td>
-                <td>Inline CSS of a text header.</td>
+                <td>Inline CSS applied to a plain-text header.</td>
               </tr>
               <tr>
                 <th scope="row"><code>footer</code></th>
                 <td>none</td>
-                <td>Text or HTML below the content. It appears once, at the end. Not used for PDFs.</td>
+                <td>Plain text or HTML placed once at the very end of the printed content. Ignored for PDFs.</td>
               </tr>
               <tr>
                 <th scope="row"><code>footerStyle</code></th>
                 <td><code>'font-weight: 300;'</code></td>
-                <td>Inline CSS of a text footer.</td>
+                <td>Inline CSS applied to a plain-text footer.</td>
               </tr>
             </tbody>
           </table>
@@ -320,46 +332,50 @@ printJS({
                 <th scope="row"><code>scanStyles</code></th>
                 <td><code>true</code></td>
                 <td>
-                  Copy the styles of a printed element from the page. Turn it off when you use <code>css</code> or
-                  <code>style</code> instead.
+                  Copies computed styles from the page when printing an HTML element. Turn this off if you're providing
+                  your own styles via <code>css</code> or <code>style</code>.
                 </td>
               </tr>
               <tr>
                 <th scope="row"><code>targetStyles</code></th>
                 <td><code>['border', 'box', 'break', 'text-decoration']</code></td>
-                <td>Copy every style whose name contains one of these values. <code>['*']</code> copies all styles.</td>
+                <td>
+                  Copies any CSS property whose name contains one of these substrings. Pass <code>['*']</code> to copy
+                  all styles.
+                </td>
               </tr>
               <tr>
                 <th scope="row"><code>targetStyle</code></th>
                 <td><code>['clear', 'display', 'width', 'min-width', 'height', 'min-height', 'max-height']</code></td>
-                <td>Copy the styles with exactly these names.</td>
+                <td>Copies CSS properties that match these exact names.</td>
               </tr>
               <tr>
                 <th scope="row"><code>css</code></th>
                 <td>none</td>
-                <td>
-                  Address, or list of addresses, of stylesheets to load in the printed document. Not used for PDFs.
-                </td>
+                <td>URL (or array of URLs) of stylesheets to load in the printed document. Ignored for PDFs.</td>
               </tr>
               <tr>
                 <th scope="row"><code>style</code></th>
                 <td>none</td>
-                <td>CSS to add to the printed document. Not used for PDFs.</td>
+                <td>Custom CSS string injected into the printed document. Ignored for PDFs.</td>
               </tr>
               <tr>
                 <th scope="row"><code>maxWidth</code></th>
                 <td><code>800</code></td>
-                <td>Maximum width in pixels of a printed element. Applies when <code>scanStyles</code> is on.</td>
+                <td>
+                  Maximum width in pixels for printed HTML content. Only applies when <code>scanStyles</code> is
+                  enabled.
+                </td>
               </tr>
               <tr>
                 <th scope="row"><code>font_size</code></th>
                 <td><code>'12pt'</code></td>
-                <td>Font size of all text in a printed element. Applies when <code>scanStyles</code> is on.</td>
+                <td>Base font size for printed HTML content. Only applies when <code>scanStyles</code> is enabled.</td>
               </tr>
               <tr>
                 <th scope="row"><code>imageStyle</code></th>
                 <td><code>'max-width: 100%;'</code></td>
-                <td>Inline CSS of each printed image.</td>
+                <td>Inline CSS applied to each printed image.</td>
               </tr>
             </tbody>
           </table>
@@ -377,24 +393,24 @@ printJS({
                 <th scope="row"><code>properties</code></th>
                 <td>required for JSON</td>
                 <td>
-                  Fields to print: names, or objects with <code>field</code>, <code>displayName</code> and an optional
-                  <code>columnSize</code> such as <code>'20%'</code>.
+                  Columns to print: field names, or objects with <code>field</code>, <code>displayName</code>, and an
+                  optional <code>columnSize</code> (such as <code>'20%'</code>).
                 </td>
               </tr>
               <tr>
                 <th scope="row"><code>gridHeaderStyle</code></th>
                 <td><code>'font-weight: bold; padding: 5px; border: 1px solid #dddddd;'</code></td>
-                <td>Inline CSS of the header cells.</td>
+                <td>Inline CSS for the table header cells.</td>
               </tr>
               <tr>
                 <th scope="row"><code>gridStyle</code></th>
                 <td><code>'border: 1px solid lightgray; margin-bottom: -1px;'</code></td>
-                <td>Inline CSS of the data cells.</td>
+                <td>Inline CSS for the table data cells.</td>
               </tr>
               <tr>
                 <th scope="row"><code>repeatTableHeader</code></th>
                 <td><code>true</code></td>
-                <td>Repeat the table header on every page.</td>
+                <td>Repeats the table header row at the top of every printed page.</td>
               </tr>
             </tbody>
           </table>
@@ -411,65 +427,65 @@ printJS({
               <tr>
                 <th scope="row"><code>showModal</code></th>
                 <td><code>false</code></td>
-                <td>Cover the page with a message while the document loads. Needs <code>print.css</code>.</td>
+                <td>Shows a full-page loading overlay while the document prepares. Requires <code>print.css</code>.</td>
               </tr>
               <tr>
                 <th scope="row"><code>modalMessage</code></th>
                 <td><code>'Retrieving Document...'</code></td>
-                <td>Text of that message.</td>
+                <td>Text displayed inside the loading overlay.</td>
               </tr>
               <tr>
                 <th scope="row"><code>onLoadingStart</code></th>
                 <td>none</td>
-                <td>Called when loading starts.</td>
+                <td>Runs when the document starts loading.</td>
               </tr>
               <tr>
                 <th scope="row"><code>onLoadingEnd</code></th>
                 <td>none</td>
-                <td>Called when the document is ready to print, or failed to load.</td>
+                <td>Runs once the document is ready to print, or if loading fails.</td>
               </tr>
               <tr>
                 <th scope="row"><code>onPrintDialogClose</code></th>
                 <td>none</td>
                 <td>
-                  Called when the page is active again after the print dialog. It does not tell you whether the user
-                  printed.
+                  Runs when focus returns to the page after the print dialog closes. Browsers don't report whether the
+                  user actually printed or canceled.
                 </td>
               </tr>
               <tr>
                 <th scope="row"><code>onError</code></th>
                 <td>throws the error</td>
                 <td>
-                  Called with the error, for example when an image to print does not load. For a PDF that fails to load,
-                  also with the <code>XMLHttpRequest</code>.
+                  Called when something fails, such as an image that can't be loaded. When a PDF request fails, the
+                  <code>XMLHttpRequest</code> is passed as the second argument.
                 </td>
               </tr>
               <tr>
                 <th scope="row"><code>frameId</code></th>
                 <td><code>'printJS'</code></td>
-                <td>Id of the hidden frame that holds the printed document.</td>
+                <td>ID given to the hidden iframe that renders the printed document.</td>
               </tr>
               <tr>
                 <th scope="row"><code>frameRemoveDelay</code></th>
                 <td>none</td>
                 <td>
-                  Milliseconds to keep that frame after the dialog closes. Helps with Chrome's
+                  Milliseconds to wait before removing the hidden iframe after the dialog closes. Helpful for Chrome's
                   <code>--kiosk-printing</code> mode.
                 </td>
               </tr>
             </tbody>
           </table>
           <p>
-            These options from version 1 are still accepted but have no effect: <code>fallbackPrintable</code>,
-            <code>font</code>, <code>honorColor</code>, <code>honorMarginPadding</code>,
-            <code>onIncompatibleBrowser</code> and <code>onPdfOpen</code>.
+            For backwards compatibility, these version 1 options are still accepted without error, though they no longer
+            have any effect: <code>fallbackPrintable</code>, <code>font</code>, <code>honorColor</code>,
+            <code>honorMarginPadding</code>, <code>onIncompatibleBrowser</code>, and <code>onPdfOpen</code>.
           </p>
         </section>
 
         <section class="fold" id="compare">
-          <h2>Compared with print-js 1.6.0</h2>
-          <p>Version 2.0.0 of <code>@khomyakov/print-js</code>, measured against <code>print-js</code> 1.6.0.</p>
-          <h3 id="compare-size">Size</h3>
+          <h2>How it compares to print-js 1.6.0</h2>
+          <p>Here's how <code>@khomyakov/print-js</code> 2.0.0 stacks up against <code>print-js</code> 1.6.0.</p>
+          <h3 id="compare-size">Bundle size</h3>
           <table class="options compare" aria-labelledby="compare-size">
             <thead>
               <tr>
@@ -480,37 +496,37 @@ printJS({
             </thead>
             <tbody>
               <tr>
-                <th scope="row"><code>dist/print.js</code>, for script tags</th>
-                <td data-version="1.6.0">38.7 kB, 9.0 kB gzipped</td>
-                <td data-version="2.0.0">10.9 kB, 4.5 kB gzipped</td>
+                <th scope="row"><code>dist/print.js</code> (for <code>&lt;script&gt;</code> tags)</th>
+                <td data-version="1.6.0">38.7 kB (9.0 kB gzip)</td>
+                <td data-version="2.0.0">10.9 kB (4.5 kB gzip)</td>
               </tr>
               <tr>
-                <th scope="row">Added to an app by webpack, minified</th>
-                <td data-version="1.6.0">14.3 kB, 4.7 kB gzipped</td>
-                <td data-version="2.0.0">10.2 kB, 4.1 kB gzipped</td>
+                <th scope="row">Added to a webpack bundle (minified)</th>
+                <td data-version="1.6.0">14.3 kB (4.7 kB gzip)</td>
+                <td data-version="2.0.0">10.2 kB (4.1 kB gzip)</td>
               </tr>
               <tr>
                 <th scope="row"><code>dist/print.css</code></th>
-                <td data-version="1.6.0">2.2 kB, 0.7 kB gzipped</td>
-                <td data-version="2.0.0">1.1 kB, 0.5 kB gzipped</td>
+                <td data-version="1.6.0">2.2 kB (0.7 kB gzip)</td>
+                <td data-version="2.0.0">1.1 kB (0.5 kB gzip)</td>
               </tr>
               <tr>
-                <th scope="row">npm package, unpacked</th>
+                <th scope="row">Unpacked npm package</th>
                 <td data-version="1.6.0">128 kB</td>
-                <td data-version="2.0.0">163 kB, with two source maps</td>
+                <td data-version="2.0.0">163 kB (includes two source maps)</td>
               </tr>
               <tr>
                 <th scope="row">Runtime dependencies</th>
-                <td data-version="1.6.0">none</td>
-                <td data-version="2.0.0">none</td>
+                <td data-version="1.6.0">None</td>
+                <td data-version="2.0.0">None</td>
               </tr>
             </tbody>
           </table>
           <p>
-            Version 1.6.0 ships <code>print.js</code> unminified, so the webpack row is the fairer comparison of code
-            size.
+            Because 1.6.0 ships <code>print.js</code> unminified, the webpack row is the fairer comparison of actual
+            code size.
           </p>
-          <h3 id="compare-time">Time until the document is ready to print</h3>
+          <h3 id="compare-time">Time to prepare the document</h3>
           <table class="options compare" aria-labelledby="compare-time">
             <thead>
               <tr>
@@ -521,53 +537,53 @@ printJS({
             </thead>
             <tbody>
               <tr>
-                <th scope="row">Element, table of 200 rows</th>
+                <th scope="row">HTML element (200-row table)</th>
                 <td data-version="1.6.0">315 ms</td>
                 <td data-version="2.0.0">74 ms</td>
               </tr>
               <tr>
-                <th scope="row">The same element with <code>targetStyles: []</code></th>
+                <th scope="row">Same element with <code>targetStyles: []</code></th>
                 <td data-version="1.6.0">320 ms</td>
                 <td data-version="2.0.0">26 ms</td>
               </tr>
               <tr>
-                <th scope="row">The same element with <code>targetStyles: ['*']</code></th>
+                <th scope="row">Same element with <code>targetStyles: ['*']</code></th>
                 <td data-version="1.6.0">986 ms</td>
                 <td data-version="2.0.0">370 ms</td>
               </tr>
               <tr>
-                <th scope="row">Image, 43 kB</th>
+                <th scope="row">Image (43 kB)</th>
                 <td data-version="1.6.0">513 ms</td>
                 <td data-version="2.0.0">14 ms</td>
               </tr>
               <tr>
-                <th scope="row">PDF, 90 kB</th>
+                <th scope="row">PDF (90 kB)</th>
                 <td data-version="1.6.0">25 ms</td>
                 <td data-version="2.0.0">25 ms</td>
               </tr>
               <tr>
-                <th scope="row">JSON table, 10,000 rows</th>
-                <td data-version="1.6.0">about 75 ms</td>
-                <td data-version="2.0.0">about 75 ms</td>
+                <th scope="row">JSON table (10,000 rows)</th>
+                <td data-version="1.6.0">~75 ms</td>
+                <td data-version="2.0.0">~75 ms</td>
               </tr>
               <tr>
-                <th scope="row">Wait before the print dialog opens</th>
-                <td data-version="1.6.0">none</td>
+                <th scope="row">Delay before opening the print dialog</th>
+                <td data-version="1.6.0">None</td>
                 <td data-version="2.0.0">1 s</td>
               </tr>
             </tbody>
           </table>
           <p>
-            Version 2 waits one second after the document is ready before it opens the print dialog. So although it
-            prepares documents faster, the dialog still appears 0.4 to 1 second later than in 1.6.0 in these tests.
+            Version 2 intentionally waits 1 second after the document finishes loading before opening the print dialog.
+            Even though preparing the document is much faster, the dialog opens 0.4 to 1 second later than in 1.6.0 in
+            these tests.
           </p>
           <p>
-            Times are medians of 11 first prints in Chromium 159 on a 4-core Linux server, with the print dialog
-            replaced by an empty function. Your times will differ, but the ratios for the element prints were similar in
-            a second test that alternated both versions on one page. Both versions made the same markup for the same
-            styles.
+            Numbers are medians of 11 cold runs in Chromium 159 on a 4-core Linux machine, with the print dialog stubbed
+            out. Your exact timings will vary, though a second test alternating both versions on the same page showed
+            similar speedups for HTML printing. Both versions generated identical markup for the same style settings.
           </p>
-          <h3 id="compare-features">Features</h3>
+          <h3 id="compare-features">Features and fixes</h3>
           <table class="options compare" aria-labelledby="compare-features">
             <thead>
               <tr>
@@ -579,95 +595,99 @@ printJS({
             <tbody>
               <tr>
                 <th scope="row">Module formats</th>
-                <td data-version="1.6.0">UMD</td>
+                <td data-version="1.6.0">UMD only</td>
                 <td data-version="2.0.0">UMD and ES module</td>
               </tr>
               <tr>
-                <th scope="row">Browsers</th>
-                <td data-version="1.6.0">built as ES5, for old browsers too</td>
-                <td data-version="2.0.0">ES2020: from about 2020</td>
+                <th scope="row">Browser support</th>
+                <td data-version="1.6.0">Compiled to ES5 (legacy browsers included)</td>
+                <td data-version="2.0.0">ES2020 (browsers from ~2020 onward)</td>
               </tr>
               <tr>
-                <th scope="row">Borders, shadows and underlines of a printed element</th>
-                <td data-version="1.6.0">only with <code>targetStyles: ['*']</code></td>
-                <td data-version="2.0.0">kept by default</td>
+                <th scope="row">Element borders, shadows, and underlines</th>
+                <td data-version="1.6.0">Only copied with <code>targetStyles: ['*']</code></td>
+                <td data-version="2.0.0">Preserved by default</td>
               </tr>
               <tr>
                 <th scope="row"><code>footer</code> and <code>frameRemoveDelay</code> options</th>
-                <td data-version="1.6.0">no</td>
-                <td data-version="2.0.0">yes</td>
+                <td data-version="1.6.0">No</td>
+                <td data-version="2.0.0">Yes</td>
               </tr>
               <tr>
-                <th scope="row"><code>header</code> for raw HTML</th>
-                <td data-version="1.6.0">ignored</td>
-                <td data-version="2.0.0">yes</td>
+                <th scope="row"><code>header</code> option for <code>raw-html</code></th>
+                <td data-version="1.6.0">Ignored</td>
+                <td data-version="2.0.0">Supported</td>
               </tr>
               <tr>
-                <th scope="row"><code>ignoreElements</code> with a single id</th>
-                <td data-version="1.6.0">also drops elements without an id</td>
-                <td data-version="2.0.0">works</td>
+                <th scope="row"><code>ignoreElements</code> with a single ID</th>
+                <td data-version="1.6.0">Accidentally drops elements without an ID</td>
+                <td data-version="2.0.0">Works properly</td>
               </tr>
               <tr>
                 <th scope="row">Base64 PDF with a <code>data:</code> prefix</th>
-                <td data-version="1.6.0">throws an error</td>
-                <td data-version="2.0.0">works</td>
+                <td data-version="1.6.0">Throws an error</td>
+                <td data-version="2.0.0">Works</td>
               </tr>
               <tr>
-                <th scope="row">Image that does not load</th>
-                <td data-version="1.6.0">never prints, no error</td>
-                <td data-version="2.0.0">calls <code>onError</code></td>
+                <th scope="row">Broken image (<code>type: 'image'</code>)</th>
+                <td data-version="1.6.0">Hangs silently</td>
+                <td data-version="2.0.0">Calls <code>onError</code></td>
               </tr>
               <tr>
-                <th scope="row">Element with an image that does not load</th>
-                <td data-version="1.6.0">never prints</td>
-                <td data-version="2.0.0">prints without the image</td>
+                <th scope="row">Broken image inside an HTML element</th>
+                <td data-version="1.6.0">Hangs forever</td>
+                <td data-version="2.0.0">Prints without the broken image</td>
               </tr>
               <tr>
-                <th scope="row">Element with an off-screen <code>loading="lazy"</code> image</th>
-                <td data-version="1.6.0">never prints</td>
-                <td data-version="2.0.0">works</td>
+                <th scope="row">Off-screen <code>loading="lazy"</code> image in an HTML element</th>
+                <td data-version="1.6.0">Hangs forever</td>
+                <td data-version="2.0.0">Loads and prints</td>
               </tr>
               <tr>
-                <th scope="row"><code>showModal</code> when the element does not exist</th>
-                <td data-version="1.6.0">message stays open</td>
-                <td data-version="2.0.0">message closes</td>
+                <th scope="row"><code>showModal</code> when target element doesn't exist</th>
+                <td data-version="1.6.0">Modal stays stuck open</td>
+                <td data-version="2.0.0">Modal closes cleanly</td>
               </tr>
               <tr>
-                <th scope="row">Printing the same <code>blob:</code> address twice with <code>showModal</code></th>
-                <td data-version="1.6.0">fails the second time</td>
-                <td data-version="2.0.0">works</td>
+                <th scope="row">Printing the same <code>blob:</code> URL twice with <code>showModal</code></th>
+                <td data-version="1.6.0">Fails on the second print</td>
+                <td data-version="2.0.0">Works</td>
               </tr>
             </tbody>
           </table>
         </section>
 
         <section class="fold" id="upgrade">
-          <h2>Upgrade from print-js 1.6</h2>
-          <p>Version 2 keeps the same function and options. These are the changes that can affect you:</p>
+          <h2>Upgrading from print-js 1.6</h2>
+          <p>The <code>printJS()</code> function and its options remain the same. A few changes to watch out for:</p>
           <ul>
             <li>
-              The package name is <code>@khomyakov/print-js</code>. Use <code>import printJS from</code>, not
-              <code>import * as printJS from</code>.
+              Update the package to <code>@khomyakov/print-js</code>, and use a default import (<code
+                >import printJS from '@khomyakov/print-js'</code
+              >) instead of <code>import * as printJS</code>.
             </li>
             <li>
-              Printed elements keep their borders, shadows and underlines. To print without them as before, pass
-              <code>targetStyles: []</code>.
+              Printed HTML elements now keep their borders, shadows, and underlines by default. Pass
+              <code>targetStyles: []</code> if you want the old output.
             </li>
-            <li>Internet Explorer and browsers from before about 2020 are not supported.</li>
+            <li>Internet Explorer and browsers released before ~2020 are no longer supported.</li>
           </ul>
           <p>
-            The
-            <a href="https://github.com/khomyakov/Print.js/blob/master/CHANGELOG.md">changelog</a> lists everything,
+            See the full
+            <a href="https://github.com/khomyakov/Print.js/blob/master/CHANGELOG.md">changelog</a> for every change,
             including the new <code>footer</code> and <code>frameRemoveDelay</code> options.
           </p>
         </section>
       </main>
 
       <footer class="fold">
-        <p>Found a problem? <a href="https://github.com/khomyakov/Print.js/issues">Report it on GitHub</a>.</p>
         <p>
-          Released under the
-          <a href="https://github.com/khomyakov/Print.js/blob/master/LICENSE">MIT License</a>. Based on
+          Spotted a bug or have a question?
+          <a href="https://github.com/khomyakov/Print.js/issues">Open an issue on GitHub</a>.
+        </p>
+        <p>
+          MIT licensed (see
+          <a href="https://github.com/khomyakov/Print.js/blob/master/LICENSE">LICENSE</a>). Forked from
           <a href="https://github.com/crabbly/Print.js">Print.js 1.6</a> and its
           <a href="https://printjs.crabbly.com">documentation</a>.
         </p>
