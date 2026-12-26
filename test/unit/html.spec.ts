@@ -22,7 +22,9 @@ describe('Html', () => {
 
   it('logs an error and does not print when the element is missing', () => {
     const error = spyOn(window.console, 'error').mockImplementation(() => {})
-    Html.print(createParams({ printable: 'missing' }), createFrame())
+    const onLoadingEnd = mock()
+    Html.print(createParams({ printable: 'missing', onLoadingEnd }), createFrame())
+    expect(onLoadingEnd).toHaveBeenCalledTimes(1)
     expect(error).toHaveBeenCalledWith('Invalid HTML element id: missing')
     expect(send).not.toHaveBeenCalled()
   })

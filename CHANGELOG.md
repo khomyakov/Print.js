@@ -28,9 +28,17 @@ The first release of this fork of [crabbly/Print.js](https://github.com/crabbly/
 - `ignoreElements` accepts a single id. Before, a string left out every element without an id.
 - Base64 PDFs can start with a data URL prefix such as `data:application/pdf;base64,`.
 - PDF printing works in Firefox 110 and later.
+- Clicking the page or moving the mouse in the second before the print dialog opens no longer cancels the print.
+- An image that does not load no longer blocks the print forever. Image prints call `onError`, other prints go on without the image.
+- Images with `loading="lazy"` in a printed element are loaded before printing.
+- The loading modal closes and `onLoadingEnd` runs when the element to print does not exist or the options are invalid.
+- The memory of a printed PDF is released when its frame is removed.
+- A `blob:` address passed as `printable` can be printed more than once. Before, it was revoked after the first print when `showModal` or `onLoadingStart` was set. Revoke it yourself when you are done with it.
+- `onPrintDialogClose` is no longer called when a PDF fails to load, because no dialog opened.
 
 ### Changed
 
+- Printing large elements with `scanStyles` starts several times faster.
 - The print dialog opens one second after the content has loaded.
 - The minified UMD bundle is about 20% smaller than a build of the same sources with the previous toolchain.
 - The sources are written in TypeScript. Bun 1.5 builds, tests, lints and formats them, in place of webpack, Babel, Karma and Standard.

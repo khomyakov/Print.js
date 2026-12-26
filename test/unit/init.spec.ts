@@ -174,6 +174,17 @@ describe('Init Module', () => {
     })
   })
 
+  it('closes the modal and runs the loading end hook when the job can not start', () => {
+    const error = new Error('Invalid data')
+    const onLoadingEnd = mock()
+    spies.json.mockImplementation(() => {
+      throw error
+    })
+    expect(() => Init.init({ printable: [], type: 'json', showModal: true, onLoadingEnd })).toThrow(error)
+    expect(document.getElementById('printJS-Modal')).toBeNull()
+    expect(onLoadingEnd).toHaveBeenCalledTimes(1)
+  })
+
   it('shows the modal and runs the loading hook before printing', () => {
     const onLoadingStart = mock()
     Init.init({ printable: 'test', type: 'html', showModal: true, modalMessage: 'Wait', onLoadingStart })

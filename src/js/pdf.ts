@@ -1,4 +1,4 @@
-import { cleanUp } from './functions'
+import { finishLoading } from './functions'
 import type { PrintModule, PrintParams } from './params'
 import Print from './print'
 
@@ -15,13 +15,10 @@ const Pdf: PrintModule = {
       return
     }
 
-    // Format pdf url
+    // Format pdf url. A blob url belongs to the caller, who may want to use it again, so it is not released here.
     const url = /^(blob|http|\/\/)/i.test(printable)
       ? printable
       : window.location.origin + (printable.startsWith('/') ? printable : `/${printable}`)
-
-    // Clean up revokes this url in case it is a blob
-    params.printable = url
 
     // Get the file through a http request (Preload)
     const req = new window.XMLHttpRequest()
@@ -29,7 +26,7 @@ const Pdf: PrintModule = {
 
     // Without a pdf document available, we stop the print job
     const fail = () => {
-      cleanUp(params)
+      finishLoading(params)
       params.onError(req.statusText, req)
     }
 

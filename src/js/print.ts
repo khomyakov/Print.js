@@ -1,5 +1,5 @@
 import Browser from './browser'
-import { cleanUp } from './functions'
+import { finishLoading, removeFrame, waitForDialogClose } from './functions'
 import type { PrintModule, PrintParams } from './params'
 
 const Print = {
@@ -35,11 +35,21 @@ const Print = {
         printDocument.head.appendChild(style)
       }
 
-      // If printing images, wait for them to load inside the iframe
+      // Wait for images to load inside the iframe
       const images = Array.from(printDocument.getElementsByTagName('img'))
 
       if (images.length > 0) {
-        loadIframeImages(images).then(() => performPrint(printFrame, params))
+        loadIframeImages(images).then(([failed]) => {
+          // Other documents are still worth printing without the image
+          if (failed && params.type === 'image') {
+            const error = new Error(`The image ${failed.src} did not load.`)
+            removeFrame(printFrame)
+            finishLoading(params)
+            params.onError(error)
+          } else {
+            performPrint(printFrame, params)
+          }
+        })
       } else {
         performPrint(printFrame, params)
       }
@@ -52,7 +62,15 @@ function isFirefoxBefore110(): boolean {
 }
 
 function performPrint(iframeElement: HTMLIFrameElement, params: PrintParams): void {
-  const printLater = () => setTimeout(() => iframeElement.contentWindow!.print(), 1000)
+  const printLater = () =>
+    setTimeout(() => {
+      // A newer job may have replaced the frame in the meantime
+      if (!iframeElement.contentWindow) return
+
+      // Start waiting first, because print() can block until the dialog closes
+      waitForDialogClose(params, iframeElement)
+      iframeElement.contentWindow.print()
+    }, 1000)
 
   try {
     iframeElement.focus()
@@ -61,6 +79,7 @@ function performPrint(iframeElement: HTMLIFrameElement, params: PrintParams): vo
     if (Browser.isEdge() || Browser.isIE()) {
       try {
         iframeElement.contentWindow!.document.execCommand('print', false)
+        waitForDialogClose(params, iframeElement)
       } catch {
         printLater()
       }
@@ -69,6 +88,7 @@ function performPrint(iframeElement: HTMLIFrameElement, params: PrintParams): vo
       printLater()
     }
   } catch (error) {
+    removeFrame(iframeElement)
     params.onError(error)
   } finally {
     if (isFirefoxBefore110()) {
@@ -77,22 +97,35 @@ function performPrint(iframeElement: HTMLIFrameElement, params: PrintParams): vo
       iframeElement.style.left = '-1px'
     }
 
-    cleanUp(params)
+    finishLoading(params)
   }
 }
 
-function loadIframeImages(images: HTMLImageElement[]): Promise<unknown> {
-  return Promise.all(images.filter((image) => image.src && image.src !== window.location.href).map(loadIframeImage))
+// Waits until every image has loaded or failed, and returns the images that failed
+async function loadIframeImages(images: HTMLImageElement[]): Promise<HTMLImageElement[]> {
+  const pending = images.filter((image) => image.src && image.src !== window.location.href)
+  const loaded = await Promise.all(pending.map(loadIframeImage))
+  return pending.filter((_image, index) => !loaded[index])
 }
 
-function loadIframeImage(image: HTMLImageElement): Promise<void> {
-  return new Promise((resolve) => {
-    const pollImage = () => {
-      if (image.complete && image.naturalWidth > 0) resolve()
-      else setTimeout(pollImage, 500)
-    }
-    pollImage()
-  })
+async function loadIframeImage(image: HTMLImageElement): Promise<boolean> {
+  // The frame is hidden, so the browser would never get to its lazy images
+  image.loading = 'eager'
+
+  if (!image.complete) {
+    await new Promise((resolve) => {
+      image.addEventListener('load', resolve)
+      image.addEventListener('error', resolve)
+    })
+  }
+
+  if (image.naturalWidth > 0) return true
+
+  // An SVG image without a size has no width either, but unlike a broken image it can be decoded
+  return image.decode().then(
+    () => true,
+    () => false
+  )
 }
 
 export default Print
