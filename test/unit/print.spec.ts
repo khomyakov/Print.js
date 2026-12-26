@@ -87,25 +87,85 @@ describe('Print', () => {
     expect(onLoadingEnd).toHaveBeenCalledTimes(1)
   })
 
-  it('waits for images to load', async () => {
-    const printableElement = document.createElement('div')
-    const image = document.createElement('img')
-    image.setAttribute('src', 'http://localhost/a.jpg')
-    let naturalWidth = 0
-    Object.defineProperty(image, 'naturalWidth', { get: () => naturalWidth })
-    Object.defineProperty(image, 'complete', { get: () => naturalWidth > 0 })
-    printableElement.appendChild(image)
-    await send({ printableElement })
+  describe('with images', () => {
+    let image: HTMLImageElement
+    let state: { complete: boolean; naturalWidth: number }
 
-    jest.advanceTimersByTime(5000)
-    await Promise.resolve()
-    expect(print).not.toHaveBeenCalled()
+    // Sends a job with an image that has not loaded yet
+    const sendImage = async (overrides?: Partial<PrintParams>) => {
+      const printableElement = document.createElement('div')
+      printableElement.appendChild(image)
+      await send({ printableElement, ...overrides })
+    }
 
-    naturalWidth = 10
-    jest.advanceTimersByTime(500)
-    for (let i = 0; i < 5; i++) await Promise.resolve()
-    jest.advanceTimersByTime(1000)
-    expect(print).toHaveBeenCalledTimes(1)
+    const finish = async (event: 'load' | 'error', naturalWidth: number) => {
+      Object.assign(state, { complete: true, naturalWidth })
+      image.dispatchEvent(new window.Event(event))
+      await settle()
+    }
+
+    const settle = async () => {
+      for (let i = 0; i < 10; i++) await Promise.resolve()
+      jest.advanceTimersByTime(1000)
+    }
+
+    beforeEach(() => {
+      state = { complete: false, naturalWidth: 0 }
+      image = document.createElement('img')
+      image.setAttribute('src', 'http://localhost/a.jpg')
+      Object.defineProperty(image, 'complete', { get: () => state.complete })
+      Object.defineProperty(image, 'naturalWidth', { get: () => state.naturalWidth })
+      image.decode = () => Promise.reject(new Error('Broken'))
+    })
+
+    it('waits for them to load', async () => {
+      await sendImage()
+      await settle()
+      expect(print).not.toHaveBeenCalled()
+      await finish('load', 10)
+      expect(print).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not wait for images that have loaded before', async () => {
+      state = { complete: true, naturalWidth: 10 }
+      await sendImage()
+      await settle()
+      expect(print).toHaveBeenCalledTimes(1)
+    })
+
+    it('loads lazy images right away', async () => {
+      image.setAttribute('loading', 'lazy')
+      await sendImage()
+      expect(image.getAttribute('loading')).toBe('eager')
+    })
+
+    it('prints images that have no size', async () => {
+      image.decode = () => Promise.resolve()
+      const onError = mock()
+      await sendImage({ type: 'image', onError })
+      await finish('load', 0)
+      expect(onError).not.toHaveBeenCalled()
+      expect(print).toHaveBeenCalledTimes(1)
+    })
+
+    it('prints other documents without a broken image', async () => {
+      const onError = mock()
+      await sendImage({ type: 'html', onError })
+      await finish('error', 0)
+      expect(onError).not.toHaveBeenCalled()
+      expect(print).toHaveBeenCalledTimes(1)
+    })
+
+    it('reports a broken image of an image job and does not print', async () => {
+      const onError = mock()
+      const onLoadingEnd = mock()
+      await sendImage({ type: 'image', onError, onLoadingEnd })
+      await finish('error', 0)
+      expect(onError).toHaveBeenCalledWith(new Error('The image http://localhost/a.jpg did not load.'))
+      expect(onLoadingEnd).toHaveBeenCalledTimes(1)
+      expect(document.getElementById('printJS')).toBeNull()
+      expect(print).not.toHaveBeenCalled()
+    })
   })
 
   it('does not wait for images without a source', async () => {
