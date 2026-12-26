@@ -1,7 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, jest, type Mock, mock } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, it, jest, type Mock, mock, spyOn } from 'bun:test'
+import Browser from '../../src/js/browser'
 import type { PrintParams } from '../../src/js/params'
 import Print from '../../src/js/print'
-import { createFrame, createParams } from './helpers'
+import { closePrintDialog, createFrame, createParams } from './helpers'
 
 describe('Print', () => {
   let printDocument: Document
@@ -25,6 +26,8 @@ describe('Print', () => {
   })
 
   afterEach(() => {
+    closePrintDialog()
+    mock.restore()
     jest.useRealTimers()
     document.body.innerHTML = ''
   })
@@ -81,4 +84,85 @@ describe('Print', () => {
     jest.advanceTimersByTime(1000)
     expect(print).toHaveBeenCalledTimes(1)
   })
+
+  it('does not wait for images without a source', async () => {
+    const printableElement = document.createElement('div')
+    printableElement.innerHTML = '<img>'
+    await send({ printableElement })
+    for (let i = 0; i < 5; i++) await Promise.resolve()
+    jest.advanceTimersByTime(1000)
+    expect(print).toHaveBeenCalledTimes(1)
+  })
+
+  it('reports an error when the frame can not get the focus', async () => {
+    const error = new Error('No focus')
+    const onError = mock()
+    const onLoadingEnd = mock()
+    spyOn(window.HTMLIFrameElement.prototype, 'focus').mockImplementation(() => {
+      throw error
+    })
+    await send({ onError, onLoadingEnd })
+    expect(onError).toHaveBeenCalledWith(error)
+    expect(onLoadingEnd).toHaveBeenCalledTimes(1)
+    jest.advanceTimersByTime(1000)
+    expect(print).not.toHaveBeenCalled()
+  })
+
+  describe('in Firefox', () => {
+    const useFirefox = (version: number | undefined) => {
+      spyOn(Browser, 'isFirefox').mockReturnValue(true)
+      spyOn(Browser, 'getFirefoxMajorVersion').mockReturnValue(version)
+    }
+
+    it('gives a pdf another second before version 110 and moves the frame off-screen', async () => {
+      useFirefox(109)
+      await send({ type: 'pdf' })
+      const { style } = document.getElementById('printJS')!
+      expect(style.visibility).toBe('')
+      jest.advanceTimersByTime(1000)
+      expect(style.visibility).toBe('hidden')
+      expect(style.left).toBe('-1px')
+      expect(print).not.toHaveBeenCalled()
+      jest.advanceTimersByTime(1000)
+      expect(print).toHaveBeenCalledTimes(1)
+    })
+
+    for (const version of [110, undefined]) {
+      it(`prints a pdf like other browsers when the version is ${version}`, async () => {
+        useFirefox(version)
+        await send({ type: 'pdf' })
+        expect(document.getElementById('printJS')!.style.visibility).toBe('')
+        jest.advanceTimersByTime(1000)
+        expect(print).toHaveBeenCalledTimes(1)
+      })
+    }
+  })
+
+  for (const name of ['isEdge', 'isIE'] as const) {
+    describe(`when ${name}() is true`, () => {
+      // Starts the job with an execCommand that is not part of happy-dom
+      const sendWith = async (execCommand: () => boolean) => {
+        spyOn(Browser, name).mockReturnValue(true)
+        const sent = send()
+        Object.assign(printDocument, { execCommand })
+        await sent
+      }
+
+      it('prints with execCommand', async () => {
+        const execCommand = mock(() => true)
+        await sendWith(execCommand)
+        expect(execCommand).toHaveBeenCalledWith('print', false)
+        jest.advanceTimersByTime(1000)
+        expect(print).not.toHaveBeenCalled()
+      })
+
+      it('falls back to print() when execCommand fails', async () => {
+        await sendWith(() => {
+          throw new Error('Not supported')
+        })
+        jest.advanceTimersByTime(1000)
+        expect(print).toHaveBeenCalledTimes(1)
+      })
+    })
+  }
 })
