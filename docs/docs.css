@@ -379,6 +379,9 @@ footer p {
 
   pre {
     white-space: pre-wrap;
+  }
+
+  pre code {
     overflow-wrap: anywhere;
   }
 
