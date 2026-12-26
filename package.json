@@ -1,7 +1,7 @@
 {
   "name": "@khomyakov/print-js",
   "homepage": "https://khomyakov.github.io/Print.js/",
-  "description": "Print PDFs, images, JSON data and parts of a web page from the browser. A modernized fork of Print.js.",
+  "description": "Print PDFs, images, JSON data and parts of a web page from the browser. Written in TypeScript, without dependencies.",
   "version": "2.0.0",
   "main": "dist/print.js",
   "module": "dist/print.mjs",
@@ -58,13 +58,10 @@
     "format": "bun lint --fix && bun fmt",
     "prepack": "bun run build"
   },
-  "author": "Rodrigo Vieira <rodrigo@crabbly.com>",
-  "contributors": [
-    {
-      "name": "Oleksandr Khomyakov",
-      "url": "https://github.com/khomyakov"
-    }
-  ],
+  "author": {
+    "name": "Oleksandr Khomyakov",
+    "url": "https://github.com/khomyakov"
+  },
   "keywords": [
     "print",
     "printing",
