@@ -8,6 +8,7 @@ import {
   collectStyles,
   finishLoading,
   isRawHTML,
+  removeFrame,
   waitForDialogClose
 } from '../../src/js/functions'
 import Modal from '../../src/js/modal'
@@ -131,23 +132,43 @@ describe('finishLoading()', () => {
     document.body.innerHTML = ''
   })
 
-  it('closes the modal, runs the loading end hook and releases the blob url', () => {
-    const revokeObjectURL = spyOn(window.URL, 'revokeObjectURL').mockImplementation(() => {})
+  it('closes the modal and runs the loading end hook', () => {
     const onLoadingEnd = mock()
     Modal.show(createParams())
-    finishLoading(createParams({ showModal: true, printable: 'blob:test', onLoadingEnd }))
+    finishLoading(createParams({ showModal: true, onLoadingEnd }))
     expect(document.getElementById('printJS-Modal')).toBeNull()
     expect(onLoadingEnd).toHaveBeenCalledTimes(1)
-    expect(revokeObjectURL).toHaveBeenCalledWith('blob:test')
   })
 
-  it('releases the blob url when there is a loading start hook', () => {
+  it('keeps the blob url of the caller', () => {
     const revokeObjectURL = spyOn(window.URL, 'revokeObjectURL').mockImplementation(() => {})
-    finishLoading(createParams({ printable: 'blob:test' }))
+    finishLoading(createParams({ showModal: true, printable: 'blob:test', onLoadingStart: () => {} }))
     expect(revokeObjectURL).not.toHaveBeenCalled()
-    finishLoading(createParams({ printable: 'blob:test', onLoadingStart: () => {} }))
-    expect(revokeObjectURL).toHaveBeenCalledWith('blob:test')
   })
+})
+
+describe('removeFrame()', () => {
+  afterEach(() => {
+    mock.restore()
+  })
+
+  for (const [src, calls] of [
+    ['blob:test', [['blob:test']]],
+    ['/test.pdf', []],
+    [null, []]
+  ] as const) {
+    it(`removes a frame with ${src ?? 'no'} source and releases blob urls only`, () => {
+      const revokeObjectURL = spyOn(window.URL, 'revokeObjectURL').mockImplementation(() => {})
+      // The container is not in the document, so that the frame does not load its source
+      const container = document.createElement('div')
+      const frame = createFrame()
+      if (src) frame.setAttribute('src', src)
+      container.appendChild(frame)
+      removeFrame(frame)
+      expect(container.childNodes.length).toBe(0)
+      expect(revokeObjectURL.mock.calls).toEqual(calls as unknown as [string][])
+    })
+  }
 })
 
 describe('waitForDialogClose()', () => {

@@ -77,9 +77,14 @@ export function finishLoading(params: PrintParams): void {
 
   // Check for a finished loading hook function
   if (params.onLoadingEnd) params.onLoadingEnd()
+}
 
-  // If preloading pdf files, clean blob url
-  if (params.showModal || params.onLoadingStart) window.URL.revokeObjectURL(params.printable as string)
+export function removeFrame(printFrame: HTMLElement): void {
+  // Release the pdf that was created for this frame. The browser keeps it in memory otherwise.
+  const src = printFrame.getAttribute('src')
+  if (src?.startsWith('blob:')) window.URL.revokeObjectURL(src)
+
+  printFrame.remove()
 }
 
 // Runs the onPrintDialogClose callback and removes the print frame once the page is active again. Call this when the
@@ -96,9 +101,9 @@ export function waitForDialogClose(params: PrintParams, printFrame: HTMLIFrameEl
 
     // Remove iframe from the DOM
     if (params.frameRemoveDelay) {
-      setTimeout(() => printFrame.remove(), params.frameRemoveDelay)
+      setTimeout(() => removeFrame(printFrame), params.frameRemoveDelay)
     } else {
-      printFrame.remove()
+      removeFrame(printFrame)
     }
   }
 

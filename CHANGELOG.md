@@ -31,6 +31,8 @@ The first release of this fork of [crabbly/Print.js](https://github.com/crabbly/
 - Clicking the page or moving the mouse in the second before the print dialog opens no longer cancels the print.
 - An image that does not load no longer blocks the print forever. Image prints call `onError`, other prints go on without the image.
 - Images with `loading="lazy"` in a printed element are loaded before printing.
+- The memory of a printed PDF is released when its frame is removed.
+- A `blob:` address passed as `printable` can be printed more than once. Before, it was revoked after the first print when `showModal` or `onLoadingStart` was set. Revoke it yourself when you are done with it.
 - `onPrintDialogClose` is no longer called when a PDF fails to load, because no dialog opened.
 
 ### Changed

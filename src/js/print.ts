@@ -1,5 +1,5 @@
 import Browser from './browser'
-import { finishLoading, waitForDialogClose } from './functions'
+import { finishLoading, removeFrame, waitForDialogClose } from './functions'
 import type { PrintModule, PrintParams } from './params'
 
 const Print = {
@@ -43,7 +43,7 @@ const Print = {
           // Other documents are still worth printing without the image
           if (failed && params.type === 'image') {
             const error = new Error(`The image ${failed.src} did not load.`)
-            printFrame.remove()
+            removeFrame(printFrame)
             finishLoading(params)
             params.onError(error)
           } else {
@@ -88,7 +88,7 @@ function performPrint(iframeElement: HTMLIFrameElement, params: PrintParams): vo
       printLater()
     }
   } catch (error) {
-    iframeElement.remove()
+    removeFrame(iframeElement)
     params.onError(error)
   } finally {
     if (isFirefoxBefore110()) {

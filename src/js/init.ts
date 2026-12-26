@@ -1,5 +1,6 @@
 import type { Configuration, PrintTypes } from '../types'
 import Browser from './browser'
+import { removeFrame } from './functions'
 import Html from './html'
 import Image from './image'
 import Json from './json'
@@ -30,7 +31,8 @@ function init(source: string | Configuration, type?: PrintTypes): void {
   if (params.onLoadingStart) params.onLoadingStart()
 
   // To prevent duplication and issues, remove any used printFrame from the DOM
-  document.getElementById(params.frameId)?.remove()
+  const usedFrame = document.getElementById(params.frameId)
+  if (usedFrame) removeFrame(usedFrame)
 
   const printFrame = createPrintFrame(params)
 
