@@ -1,4 +1,4 @@
-import Init from './js/init'
+import Init from './core/init'
 import type * as types from './types'
 
 const printTS = Init.init

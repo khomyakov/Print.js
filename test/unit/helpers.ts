@@ -1,4 +1,4 @@
-import type { PrintParams } from '../../src/js/params'
+import type { PrintParams } from '../../src/core/params'
 
 // Print job parameters as the init module hands them to the print modules
 export function createParams(overrides: Partial<PrintParams> = {}): PrintParams {

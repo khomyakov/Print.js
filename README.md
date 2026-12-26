@@ -11,7 +11,7 @@ You call a single function, `printTS()`, which prepares your content in a hidden
 
 **[Documentation and live examples](https://khomyakov.github.io/Print.ts/)**
 
-[![Print.ts documentation page showing a printable delivery note demo](docs/screenshot.png)](https://khomyakov.github.io/Print.ts/)
+[![Print.ts documentation page showing a printable delivery note demo](docs/assets/screenshot.png)](https://khomyakov.github.io/Print.ts/)
 
 ## Installation
 
