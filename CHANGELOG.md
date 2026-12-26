@@ -2,13 +2,14 @@
 
 ## 2.0.0 (unreleased)
 
-First release published under `@khomyakov/print-js`. All changes below are relative to `print-js` 1.6.0.
+First release of Print.ts, published under `print-ts`. All changes below are relative to `print-js` 1.6.0.
 
 ### Breaking changes
 
-- Renamed the package to `@khomyakov/print-js`. Update your `package.json` and import paths.
+- Renamed the project to Print.ts and the package to `print-ts`. Update your `package.json` and import paths.
 - Targeted ES2020 browsers. Internet Explorer and browsers released before ~2020 are no longer supported.
-- Bundlers now resolve the ES module build, so `import * as printJS from '@khomyakov/print-js'` no longer returns a callable function. Use a default import (`import printJS from '@khomyakov/print-js'`) instead.
+- Bundlers now resolve the ES module build, so `import * as printJS from 'print-ts'` no longer returns a callable function. Use `import printTS from 'print-ts'` (or `import { printJS } from 'print-ts'`) instead.
+- Changed default DOM IDs for `printTS()` to `frameId: 'printTS'` and `#printTS-Modal`. Calling `printJS()` (`import { printJS }` or `window.printJS`) or passing `frameId: 'printJS'` keeps the legacy `'printJS'` and `#printJS-Modal` IDs for full backwards compatibility.
 - Printed HTML elements now keep their borders, box shadows, and text decorations because the default `targetStyles` work properly. Because those styles are inlined, they override rules passed in `css` or `style` unless those rules use `!important`. Pass `targetStyles: []` to restore the old output.
 - Added an `exports` map to `package.json`. You can still import the package root, `dist/print`, and files in `dist/`, but direct imports from `src/` are no longer exposed.
 - Renamed the source map from `print.map` to `print.js.map`.
@@ -16,6 +17,7 @@ First release published under `@khomyakov/print-js`. All changes below are relat
 
 ### Added
 
+- Added `printTS` as the main function (default export, named export, and `window.printTS`), while keeping `printJS` (`import { printJS }` and `window.printJS`) and `#printJS-Modal` working for backwards compatibility.
 - Added `footer` and `footerStyle` options, working just like `header` and `headerStyle`.
 - Added `frameRemoveDelay` to keep the hidden print iframe around for a set number of milliseconds after the print dialog closes.
 - Added `header` support for `raw-html` prints.
@@ -33,7 +35,7 @@ First release published under `@khomyakov/print-js`. All changes below are relat
 - Forced `loading="lazy"` images inside printed HTML elements to load before opening the print dialog.
 - Closed the loading modal and ran `onLoadingEnd` when the target element doesn't exist or options are invalid.
 - Released internal PDF blob URLs when the print iframe is removed so they don't leak memory.
-- Fixed printing the same `blob:` URL more than once when `showModal` or `onLoadingStart` is set. Previously Print.js revoked the caller's blob URL after the first print; revoke it yourself when you're done with it.
+- Fixed printing the same `blob:` URL more than once when `showModal` or `onLoadingStart` is set. Previously `print-js` 1.6 revoked the caller's blob URL after the first print; revoke it yourself when you're done with it.
 - Stopped calling `onPrintDialogClose` when a PDF fails to load, since no print dialog was opened.
 
 ### Changed

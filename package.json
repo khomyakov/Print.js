@@ -1,6 +1,6 @@
 {
-  "name": "@khomyakov/print-js",
-  "homepage": "https://khomyakov.github.io/Print.js/",
+  "name": "print-ts",
+  "homepage": "https://khomyakov.github.io/Print.ts/",
   "description": "Print PDFs, images, HTML elements, and JSON tables directly from the browser. Zero dependencies, written in TypeScript.",
   "version": "2.0.0",
   "main": "dist/print.js",
@@ -31,9 +31,9 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/khomyakov/Print.js.git"
+    "url": "git+https://github.com/khomyakov/Print.ts.git"
   },
-  "bugs": "https://github.com/khomyakov/Print.js/issues",
+  "bugs": "https://github.com/khomyakov/Print.ts/issues",
   "publishConfig": {
     "access": "public"
   },
@@ -65,6 +65,9 @@
   "keywords": [
     "print",
     "printing",
+    "print.ts",
+    "printts",
+    "print-ts",
     "print.js",
     "printjs",
     "print-js",

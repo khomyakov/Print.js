@@ -2,7 +2,7 @@
 
 export type PrintTypes = 'pdf' | 'html' | 'image' | 'json' | 'raw-html'
 
-/** The options that printJS() accepts */
+/** The options that printTS() accepts */
 export interface Configuration {
   printable: any
   fallbackPrintable?: string

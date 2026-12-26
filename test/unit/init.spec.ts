@@ -33,7 +33,8 @@ describe('Init Module', () => {
 
   describe('arguments', () => {
     it('throws when called without arguments', () => {
-      expect(() => (Init.init as () => void)()).toThrow('printJS expects at least 1 attribute.')
+      expect(() => (Init.init as () => void)()).toThrow('printTS expects at least 1 attribute.')
+      expect(() => (Init.legacyInit as () => void)()).toThrow('printJS expects at least 1 attribute.')
     })
 
     it('throws on an unexpected argument type', () => {
@@ -65,7 +66,7 @@ describe('Init Module', () => {
       const [params] = received('html')
       expect(params.maxWidth).toBe(500)
       expect(params.scanStyles).toBe(false)
-      expect(params.frameId).toBe('printJS')
+      expect(params.frameId).toBe('printTS')
       expect(params.fallbackPrintable).toBe('test')
     })
 
@@ -119,7 +120,7 @@ describe('Init Module', () => {
     it('replaces a frame left over from a previous job', () => {
       document.body.appendChild(createFrame())
       Init.init('test', 'html')
-      expect(document.getElementById('printJS')).toBeNull()
+      expect(document.getElementById('printTS')).toBeNull()
     })
 
     it('has no srcdoc for pdf jobs', () => {
@@ -169,7 +170,7 @@ describe('Init Module', () => {
       Init.init({ printable: '/test.pdf', showModal: true, onError, onIncompatibleBrowser, onLoadingEnd })
       expect(onError).toHaveBeenCalledWith(expect.any(TypeError))
       expect(onIncompatibleBrowser).not.toHaveBeenCalled()
-      expect(document.getElementById('printJS-Modal')).toBeNull()
+      expect(document.getElementById('printTS-Modal')).toBeNull()
       expect(onLoadingEnd).toHaveBeenCalledTimes(1)
     })
   })
@@ -181,14 +182,22 @@ describe('Init Module', () => {
       throw error
     })
     expect(() => Init.init({ printable: [], type: 'json', showModal: true, onLoadingEnd })).toThrow(error)
-    expect(document.getElementById('printJS-Modal')).toBeNull()
+    expect(document.getElementById('printTS-Modal')).toBeNull()
     expect(onLoadingEnd).toHaveBeenCalledTimes(1)
   })
 
   it('shows the modal and runs the loading hook before printing', () => {
     const onLoadingStart = mock()
     Init.init({ printable: 'test', type: 'html', showModal: true, modalMessage: 'Wait', onLoadingStart })
-    expect(document.getElementById('printJS-Modal')!.textContent).toBe('Wait')
+    expect(document.getElementById('printTS-Modal')!.textContent).toBe('Wait')
     expect(onLoadingStart).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps printJS and printJS-Modal defaults when called via legacyInit', () => {
+    Init.legacyInit({ printable: 'test', type: 'html', showModal: true, modalMessage: 'Legacy' })
+    const [params, frame] = received('html')
+    expect(params.frameId).toBe('printJS')
+    expect(frame.id).toBe('printJS')
+    expect(document.getElementById('printJS-Modal')!.textContent).toBe('Legacy')
   })
 })

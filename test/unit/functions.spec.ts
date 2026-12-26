@@ -174,7 +174,7 @@ describe('finishLoading()', () => {
     const onLoadingEnd = mock()
     Modal.show(createParams())
     finishLoading(createParams({ showModal: true, onLoadingEnd }))
-    expect(document.getElementById('printJS-Modal')).toBeNull()
+    expect(document.getElementById('printTS-Modal')).toBeNull()
     expect(onLoadingEnd).toHaveBeenCalledTimes(1)
   })
 

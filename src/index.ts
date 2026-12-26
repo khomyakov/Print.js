@@ -1,16 +1,24 @@
 import Init from './js/init'
 import type * as types from './types'
 
-const printJS = Init.init
+const printTS = Init.init
+const printJS = Init.legacyInit
 
-// Types that callers reach as printJS.Configuration and printJS.PrintTypes
+// Types that callers reach as printTS.Configuration and printTS.PrintTypes
+declare namespace printTS {
+  type Configuration = types.Configuration
+  type PrintTypes = types.PrintTypes
+}
+
+// Compatibility namespace for callers reaching printJS.Configuration and printJS.PrintTypes
 declare namespace printJS {
   type Configuration = types.Configuration
   type PrintTypes = types.PrintTypes
 }
 
 if (typeof window !== 'undefined') {
-  Object.assign(window, { printJS })
+  Object.assign(window, { printTS, printJS })
 }
 
-export default printJS
+export { printJS, printTS }
+export default printTS

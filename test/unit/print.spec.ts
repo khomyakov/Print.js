@@ -13,7 +13,7 @@ describe('Print', () => {
     const frame = createFrame()
     const params = createParams({ printableElement: document.createElement('main'), ...overrides })
     Print.send(params, frame)
-    expect(document.getElementById('printJS')).toBe(frame)
+    expect(document.getElementById('printTS')).toBe(frame)
     frame.contentWindow!.print = print
     printDocument = frame.contentWindow!.document
     await new Promise((resolve) => frame.addEventListener('load', resolve))
@@ -55,13 +55,13 @@ describe('Print', () => {
     expect(print).toHaveBeenCalledTimes(1)
     closePrintDialog()
     expect(onPrintDialogClose).toHaveBeenCalledTimes(1)
-    expect(document.getElementById('printJS')).toBeNull()
+    expect(document.getElementById('printTS')).toBeNull()
   })
 
   it('does not print when a newer job has replaced the frame', async () => {
     const onPrintDialogClose = mock()
     await send({ onPrintDialogClose })
-    document.getElementById('printJS')!.remove()
+    document.getElementById('printTS')!.remove()
     jest.advanceTimersByTime(1000)
     closePrintDialog()
     expect(print).not.toHaveBeenCalled()
@@ -163,7 +163,7 @@ describe('Print', () => {
       await finish('error', 0)
       expect(onError).toHaveBeenCalledWith(new Error('The image http://localhost/a.jpg did not load.'))
       expect(onLoadingEnd).toHaveBeenCalledTimes(1)
-      expect(document.getElementById('printJS')).toBeNull()
+      expect(document.getElementById('printTS')).toBeNull()
       expect(print).not.toHaveBeenCalled()
     })
   })
@@ -187,7 +187,7 @@ describe('Print', () => {
     await send({ onError, onLoadingEnd })
     expect(onError).toHaveBeenCalledWith(error)
     expect(onLoadingEnd).toHaveBeenCalledTimes(1)
-    expect(document.getElementById('printJS')).toBeNull()
+    expect(document.getElementById('printTS')).toBeNull()
     jest.advanceTimersByTime(1000)
     expect(print).not.toHaveBeenCalled()
   })
@@ -201,7 +201,7 @@ describe('Print', () => {
     it('gives a pdf another second before version 110 and moves the frame off-screen', async () => {
       useFirefox(109)
       await send({ type: 'pdf' })
-      const { style } = document.getElementById('printJS')!
+      const { style } = document.getElementById('printTS')!
       expect(style.visibility).toBe('')
       jest.advanceTimersByTime(1000)
       expect(style.visibility).toBe('hidden')
@@ -215,7 +215,7 @@ describe('Print', () => {
       it(`prints a pdf like other browsers when the version is ${version}`, async () => {
         useFirefox(version)
         await send({ type: 'pdf' })
-        expect(document.getElementById('printJS')!.style.visibility).toBe('')
+        expect(document.getElementById('printTS')!.style.visibility).toBe('')
         jest.advanceTimersByTime(1000)
         expect(print).toHaveBeenCalledTimes(1)
       })

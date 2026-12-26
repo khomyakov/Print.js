@@ -23,7 +23,7 @@ export function createParams(overrides: Partial<PrintParams> = {}): PrintParams 
     onPrintDialogClose: () => {},
     onIncompatibleBrowser: () => {},
     modalMessage: 'Retrieving Document...',
-    frameId: 'printJS',
+    frameId: 'printTS',
     frameRemoveDelay: null,
     printableElement: null,
     documentTitle: 'Document',
@@ -45,7 +45,7 @@ export function createParams(overrides: Partial<PrintParams> = {}): PrintParams 
   }
 }
 
-export function createFrame(id = 'printJS'): HTMLIFrameElement {
+export function createFrame(id = 'printTS'): HTMLIFrameElement {
   const frame = document.createElement('iframe')
   frame.id = id
   frame.srcdoc = '<html><head></head><body></body></html>'

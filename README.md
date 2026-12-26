@@ -1,35 +1,35 @@
-# Print.js
+# Print.ts
 
-[![CI](https://github.com/khomyakov/Print.js/actions/workflows/ci.yml/badge.svg)](https://github.com/khomyakov/Print.js/actions/workflows/ci.yml)
-[![Coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)](https://github.com/khomyakov/Print.js/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/@khomyakov/print-js.svg)](https://www.npmjs.com/package/@khomyakov/print-js)
+[![CI](https://github.com/khomyakov/Print.ts/actions/workflows/ci.yml/badge.svg)](https://github.com/khomyakov/Print.ts/actions/workflows/ci.yml)
+[![Coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)](https://github.com/khomyakov/Print.ts/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/print-ts.svg)](https://www.npmjs.com/package/print-ts)
 [![License: MIT](https://img.shields.io/badge/license-MIT-brightgreen.svg)](LICENSE)
 
 Print PDFs, images, HTML elements, or JSON tables straight from the browser without leaving the page.
 
-You call a single function, `printJS()`, which prepares your content in a hidden iframe and opens the browser's print dialog. It's written in TypeScript with zero runtime dependencies, and works both as an ES module and via a plain `<script>` tag. Already using `print-js` 1.6? Check out the [upgrade guide](#upgrading-from-print-js-16).
+You call a single function, `printTS()`, which prepares your content in a hidden iframe and opens the browser's print dialog. It's written in TypeScript with zero runtime dependencies, and works both as an ES module and via a plain `<script>` tag. `printJS()` is also kept as a compatible alias (`window.printJS` and `import { printJS }`). Already using `print-js` 1.6? Check out the [upgrade guide](#upgrading-from-print-js-16).
 
-**[Documentation and live examples](https://khomyakov.github.io/Print.js/)**
+**[Documentation and live examples](https://khomyakov.github.io/Print.ts/)**
 
-[![Print.js documentation page showing a printable delivery note demo](docs/screenshot.png)](https://khomyakov.github.io/Print.js/)
+[![Print.ts documentation page showing a printable delivery note demo](docs/screenshot.png)](https://khomyakov.github.io/Print.ts/)
 
 ## Installation
 
 ```bash
-npm install @khomyakov/print-js
+npm install print-ts
 ```
 
 ```js
-import printJS from '@khomyakov/print-js'
+import printTS from 'print-ts'
 ```
 
-Prefer a `<script>` tag? Load it from a CDN to expose `window.printJS`:
+Prefer a `<script>` tag? Load it from a CDN to expose `window.printTS` (and `window.printJS` for compatibility):
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@khomyakov/print-js@2/dist/print.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/print-ts@2/dist/print.js"></script>
 ```
 
-If you enable the loading overlay (`showModal: true`), include `@khomyakov/print-js/dist/print.css` as well.
+If you enable the loading overlay (`showModal: true`), include `print-ts/dist/print.css` as well.
 
 Requires a browser with ES2020 support (Chrome 80+, Edge 80+, Firefox 74+, Safari 13.1+).
 
@@ -37,16 +37,16 @@ Requires a browser with ES2020 support (Chrome 80+, Edge 80+, Firefox 74+, Safar
 
 ```js
 // Print a PDF (relative paths resolve from the site root)
-printJS('/files/report.pdf')
+printTS('/files/report.pdf')
 
 // Print a page element by its ID
-printJS('invoice', 'html')
+printTS('invoice', 'html')
 
 // Print one or more images
-printJS({ printable: ['/images/1.jpg', '/images/2.jpg'], type: 'image', header: 'Photos' })
+printTS({ printable: ['/images/1.jpg', '/images/2.jpg'], type: 'image', header: 'Photos' })
 
 // Print JSON data as a table (values are rendered as HTML, so escape untrusted input)
-printJS({
+printTS({
   printable: [{ name: 'Ann', address: { city: 'Oslo' } }],
   type: 'json',
   properties: [
@@ -56,7 +56,7 @@ printJS({
 })
 
 // Print a raw HTML string
-printJS({ printable: '<h1>Shelf 14</h1>', type: 'raw-html', style: 'h1 { font-size: 72pt }' })
+printTS({ printable: '<h1>Shelf 14</h1>', type: 'raw-html', style: 'h1 { font-size: 72pt }' })
 ```
 
 ## Options
@@ -106,20 +106,20 @@ printJS({ printable: '<h1>Shelf 14</h1>', type: 'raw-html', style: 'h1 { font-si
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| `showModal` | `false` | Shows a full-page loading overlay while the document prepares. Requires `print.css`. |
+| `showModal` | `false` | Shows a full-page loading overlay (`#printTS-Modal`, or `#printJS-Modal` when called via `printJS()` or with `frameId: 'printJS'`) while the document prepares. Requires `print.css`. |
 | `modalMessage` | `'Retrieving Document...'` | Text displayed inside the loading overlay. |
 | `onLoadingStart` | none | Runs when the document starts loading. |
 | `onLoadingEnd` | none | Runs once the document is ready to print, or if loading fails. |
 | `onPrintDialogClose` | none | Runs when focus returns to the page after the print dialog closes. Browsers don't report whether the user actually printed or canceled. |
 | `onError` | throws the error | Called when something fails, such as an image that can't be loaded. When a PDF request fails, the `XMLHttpRequest` is passed as the second argument. |
-| `frameId` | `'printJS'` | ID given to the hidden iframe that renders the printed document. |
+| `frameId` | `'printTS'` | ID given to the hidden iframe that renders the printed document. Defaults to `'printJS'` when called via `printJS()`. |
 | `frameRemoveDelay` | none | Milliseconds to wait before removing the hidden iframe after the dialog closes. Helpful for Chrome's `--kiosk-printing` mode. |
 
 For backwards compatibility, these version 1 options are still accepted without error, though they no longer have any effect: `fallbackPrintable`, `font`, `honorColor`, `honorMarginPadding`, `onIncompatibleBrowser`, and `onPdfOpen`.
 
 ## How it compares to print-js 1.6.0
 
-Here's how `@khomyakov/print-js` 2.0.0 stacks up against `print-js` 1.6.0.
+Here's how `print-ts` 2.0.0 stacks up against `print-js` 1.6.0.
 
 ### Bundle size
 
@@ -168,16 +168,16 @@ Numbers are medians of 11 cold runs in Chromium 159 on a 4-core Linux machine, w
 
 ## Upgrading from print-js 1.6
 
-The `printJS()` function and its options remain the same. Start by swapping the package:
+All options stay the same, and `printJS()` keeps working alongside the new `printTS()` function. Start by swapping the package:
 
 ```bash
 npm uninstall print-js
-npm install @khomyakov/print-js
+npm install print-ts
 ```
 
 A few changes to watch out for when migrating:
 
-- Import from `@khomyakov/print-js` using a default import (`import printJS from '@khomyakov/print-js'`), not `import * as printJS`.
+- Import `printTS` as the default export (`import printTS from 'print-ts'`), not `import * as printJS`. Need the legacy `'printJS'` iframe and `'printJS-Modal'` IDs? Use `import { printJS } from 'print-ts'`, `window.printJS`, or pass `frameId: 'printJS'`.
 - Printed HTML elements now keep their borders, shadows, and underlines by default. Pass `targetStyles: []` if you want the old output.
 - Internet Explorer and browsers released before ~2020 are no longer supported.
 
@@ -185,7 +185,7 @@ See the [changelog](CHANGELOG.md) for the complete list of changes.
 
 ## Contributing
 
-Found a bug or have a feature request? Open an issue in the [issue tracker](https://github.com/khomyakov/Print.js/issues) (a small reproduction always helps). For pull requests, please keep commits small with clear messages, and help keep the library lightweight.
+Found a bug or have a feature request? Open an issue in the [issue tracker](https://github.com/khomyakov/Print.ts/issues) (a small reproduction always helps). For pull requests, please keep commits small with clear messages, and help keep the library lightweight.
 
 ### Local setup
 

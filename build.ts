@@ -3,13 +3,13 @@ import { basename } from 'node:path'
 
 const outdir = 'dist'
 
-// Bun has no UMD output format, so wrap the IIFE bundle of src/umd.js in a factory function.
-// The result works with script tags (window.printJS), require() and AMD loaders.
+// Bun has no UMD output format, so wrap the IIFE bundle of src/umd.ts in a factory function.
+// The result works with script tags (window.printTS and window.printJS), require() and AMD loaders.
 const umd = {
   banner: `(function (root, factory) {
   if (typeof exports === 'object' && typeof module === 'object') module.exports = factory()
   else if (typeof define === 'function' && define.amd) define([], factory)
-  else root.printJS = factory()
+  else { root.printTS = factory(); if (!root.printJS) root.printJS = root.printTS }
 })(typeof self !== 'undefined' ? self : this, function () {
 var umdModule = {};`,
   footer: `return umdModule.exports
@@ -42,12 +42,13 @@ async function buildTypes() {
   }
 
   const index = await declaration('index.d.ts')
-  const exportDefault = 'export default printJS;'
+  const exportDefault = 'export default printTS;'
   if (!index.includes(exportDefault)) throw new Error(`Expected "${exportDefault}" in index.d.ts`)
 
   await Bun.write(`${outdir}/types.d.ts`, await declaration('types.d.ts'))
-  // require() returns the function itself, import finds it in the default export
-  await Bun.write(`${outdir}/print.d.ts`, index.replace(exportDefault, 'export = printJS;'))
+  // require() returns the function itself, import finds it in the default (and named) exports
+  const cjs = index.replace(/export\s*\{[^}]*\};\s*/g, '').replace(exportDefault, 'export = printTS;')
+  await Bun.write(`${outdir}/print.d.ts`, cjs)
   await Bun.write(`${outdir}/print.d.mts`, index)
 }
 

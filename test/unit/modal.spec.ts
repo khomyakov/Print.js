@@ -15,9 +15,16 @@ describe('Modal', () => {
     expect(typeof Modal.close).toBe('function')
   })
 
-  it('shows the message and closes again', () => {
+  it('shows the message with printTS-Modal by default and closes again', () => {
     Modal.show(createParams({ modalMessage: 'Please wait' }))
-    expect(document.getElementById('printJS-Modal')!.textContent).toBe('Please wait')
+    expect(document.getElementById('printTS-Modal')!.textContent).toBe('Please wait')
+    Modal.close()
+    expect(document.getElementById('printTS-Modal')).toBeNull()
+  })
+
+  it('uses printJS-Modal when frameId is printJS and closes it', () => {
+    Modal.show(createParams({ frameId: 'printJS', modalMessage: 'Legacy wait' }))
+    expect(document.getElementById('printJS-Modal')!.textContent).toBe('Legacy wait')
     Modal.close()
     expect(document.getElementById('printJS-Modal')).toBeNull()
   })
@@ -25,7 +32,7 @@ describe('Modal', () => {
   it('closes with the close button', () => {
     Modal.show(createParams())
     document.getElementById('printClose')!.click()
-    expect(document.getElementById('printJS-Modal')).toBeNull()
+    expect(document.getElementById('printTS-Modal')).toBeNull()
   })
 
   it('ignores close when it is not open', () => {

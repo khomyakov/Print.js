@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Print.js: Print PDFs, images, HTML, and JSON from the browser</title>
+    <title>Print.ts: Print PDFs, images, HTML, and JSON from the browser</title>
     <meta
       name="description"
       content="Print PDFs, images, HTML elements, or JSON tables straight from the browser without leaving the page. Documentation and live examples."
     />
     <meta name="theme-color" content="#a9bbc6" />
-    <meta property="og:title" content="Print.js" />
+    <meta property="og:title" content="Print.ts" />
     <meta
       property="og:description"
       content="Print PDFs, images, HTML elements, or JSON tables straight from the browser without leaving the page."
@@ -28,9 +28,9 @@
           <a href="#options">Options</a>
           <a href="#compare">Compare</a>
           <a href="#upgrade">Upgrade</a>
-          <a href="https://github.com/khomyakov/Print.js">GitHub</a>
+          <a href="https://github.com/khomyakov/Print.ts">GitHub</a>
         </nav>
-        <h1>Print.js</h1>
+        <h1>Print.ts</h1>
         <div class="intro">
           <div>
             <p class="lead">
@@ -40,7 +40,7 @@
               This delivery note is just a regular element on this page. Clicking the button prints only the note, using
               this call:
             </p>
-            <pre><code>printJS({
+            <pre><code>printTS({
   printable: 'delivery-note',
   type: 'html',
   targetStyles: ['*'],
@@ -86,17 +86,23 @@
       <main>
         <section class="fold" id="start">
           <h2>Install</h2>
-          <pre><code>npm install @khomyakov/print-js</code></pre>
-          <p>Works with Yarn, pnpm, and Bun too. Then import the function (TypeScript types are bundled in).</p>
-          <pre><code>import printJS from '@khomyakov/print-js'
-
-printJS('/files/report.pdf')</code></pre>
-          <p>Not using a bundler? Load it from a CDN with a script tag to expose <code>window.printJS</code>.</p>
-          <pre><code>&lt;script src="https://cdn.jsdelivr.net/npm/@khomyakov/print-js@2/dist/print.js"&gt;&lt;/script&gt;</code></pre>
-          <p>If you use <code>showModal</code>, include the stylesheet too so the loading overlay renders properly.</p>
-          <pre><code>import '@khomyakov/print-js/dist/print.css'</code></pre>
+          <pre><code>npm install print-ts</code></pre>
           <p>
-            Print.js works in browsers with ES2020 support (Chrome 80+, Edge 80+, Firefox 74+, Safari 13.1+). Internet
+            Works with Yarn, pnpm, and Bun too. Then import <code>printTS</code> (TypeScript types are bundled in;
+            <code>printJS</code> is also exported for compatibility).
+          </p>
+          <pre><code>import printTS from 'print-ts'
+
+printTS('/files/report.pdf')</code></pre>
+          <p>
+            Not using a bundler? Load it from a CDN with a script tag to expose <code>window.printTS</code> (and
+            <code>window.printJS</code>).
+          </p>
+          <pre><code>&lt;script src="https://cdn.jsdelivr.net/npm/print-ts@2/dist/print.js"&gt;&lt;/script&gt;</code></pre>
+          <p>If you use <code>showModal</code>, include the stylesheet too so the loading overlay renders properly.</p>
+          <pre><code>import 'print-ts/dist/print.css'</code></pre>
+          <p>
+            Print.ts works in browsers with ES2020 support (Chrome 80+, Edge 80+, Firefox 74+, Safari 13.1+). Internet
             Explorer isn't supported.
           </p>
         </section>
@@ -104,7 +110,7 @@ printJS('/files/report.pdf')</code></pre>
         <section class="fold" id="print">
           <h2>Examples</h2>
           <p>
-            Pass <code>printJS</code> a source and a type, or an <a href="#options">options</a> object. Each button
+            Pass <code>printTS</code> a source and a type, or an <a href="#options">options</a> object. Each button
             below opens your browser's real print dialog (feel free to cancel it after previewing).
           </p>
 
@@ -118,17 +124,17 @@ printJS('/files/report.pdf')</code></pre>
               </p>
             </div>
             <div>
-              <pre><code>printJS('/files/sample.pdf')</code></pre>
+              <pre><code>printTS('/files/sample.pdf')</code></pre>
               <button type="button" data-print="pdf">Print PDF</button>
               <p>Show a loading overlay while a larger file downloads:</p>
-              <pre><code>printJS({
+              <pre><code>printTS({
   printable: '/files/sample.pdf',
   showModal: true,
   modalMessage: 'Loading the report…'
 })</code></pre>
               <button type="button" data-print="pdf-modal">Print PDF with message</button>
               <p>Or pass base64 data directly, with or without a <code>data:</code> prefix:</p>
-              <pre><code>printJS({ printable: base64, type: 'pdf', base64: true })</code></pre>
+              <pre><code>printTS({ printable: base64, type: 'pdf', base64: true })</code></pre>
             </div>
           </div>
 
@@ -136,7 +142,7 @@ printJS('/files/report.pdf')</code></pre>
             <div>
               <h3>Page element</h3>
               <p>
-                Pass an element's ID or the DOM element itself. Print.js clones it along with its current styles, form
+                Pass an element's ID or the DOM element itself. Print.ts clones it along with its current styles, form
                 values, and canvas drawings.
               </p>
               <p>
@@ -149,10 +155,10 @@ printJS('/files/report.pdf')</code></pre>
               </p>
             </div>
             <div>
-              <pre><code>printJS('delivery-note', 'html')</code></pre>
+              <pre><code>printTS('delivery-note', 'html')</code></pre>
               <button type="button" data-print="html">Print with default styles</button>
               <p>Prefer your own print stylesheet instead of the on-screen styles?</p>
-              <pre><code>printJS({
+              <pre><code>printTS({
   printable: 'delivery-note',
   type: 'html',
   scanStyles: false,
@@ -165,7 +171,7 @@ printJS('/files/report.pdf')</code></pre>
             <div>
               <h3>Image</h3>
               <p>
-                Pass a single image URL or an array of URLs. Print.js waits until every image has finished loading, so
+                Pass a single image URL or an array of URLs. Print.ts waits until every image has finished loading, so
                 you can display a thumbnail on the page and print the full-resolution version.
               </p>
               <img
@@ -177,7 +183,7 @@ printJS('/files/report.pdf')</code></pre>
               />
             </div>
             <div>
-              <pre><code>printJS({
+              <pre><code>printTS({
   printable: ['/images/test-chart.svg'],
   type: 'image',
   header: 'Test chart',
@@ -191,7 +197,7 @@ printJS('/files/report.pdf')</code></pre>
             <div>
               <h3>JSON data</h3>
               <p>
-                Pass an array of objects along with the fields to include. Print.js builds a table and repeats the
+                Pass an array of objects along with the fields to include. Print.ts builds a table and repeats the
                 header row at the top of every page.
               </p>
               <p>
@@ -205,7 +211,7 @@ printJS('/files/report.pdf')</code></pre>
   { train: 'RE 12', to: { city: 'Odesa' }, km: 475 }
 ]
 
-printJS({
+printTS({
   printable: trips,
   type: 'json',
   header: 'Departures',
@@ -228,7 +234,7 @@ printJS({
               </p>
             </div>
             <div>
-              <pre><code>printJS({
+              <pre><code>printTS({
   printable: '&lt;h1&gt;Shelf 14&lt;/h1&gt;&lt;p&gt;Keep below 8 °C&lt;/p&gt;',
   type: 'raw-html',
   style: 'h1 { font: 700 72pt sans-serif; margin: 0 }'
@@ -427,7 +433,11 @@ printJS({
               <tr>
                 <th scope="row"><code>showModal</code></th>
                 <td><code>false</code></td>
-                <td>Shows a full-page loading overlay while the document prepares. Requires <code>print.css</code>.</td>
+                <td>
+                  Shows a full-page loading overlay (<code>#printTS-Modal</code>, or <code>#printJS-Modal</code> when
+                  called via <code>printJS()</code> or with <code>frameId: 'printJS'</code>) while the document
+                  prepares. Requires <code>print.css</code>.
+                </td>
               </tr>
               <tr>
                 <th scope="row"><code>modalMessage</code></th>
@@ -462,8 +472,11 @@ printJS({
               </tr>
               <tr>
                 <th scope="row"><code>frameId</code></th>
-                <td><code>'printJS'</code></td>
-                <td>ID given to the hidden iframe that renders the printed document.</td>
+                <td><code>'printTS'</code></td>
+                <td>
+                  ID given to the hidden iframe that renders the printed document. Defaults to
+                  <code>'printJS'</code> when called via <code>printJS()</code>.
+                </td>
               </tr>
               <tr>
                 <th scope="row"><code>frameRemoveDelay</code></th>
@@ -484,7 +497,7 @@ printJS({
 
         <section class="fold" id="compare">
           <h2>How it compares to print-js 1.6.0</h2>
-          <p>Here's how <code>@khomyakov/print-js</code> 2.0.0 stacks up against <code>print-js</code> 1.6.0.</p>
+          <p>Here's how <code>print-ts</code> 2.0.0 stacks up against <code>print-js</code> 1.6.0.</p>
           <h3 id="compare-size">Bundle size</h3>
           <table class="options compare" aria-labelledby="compare-size">
             <thead>
@@ -659,12 +672,17 @@ printJS({
 
         <section class="fold" id="upgrade">
           <h2>Upgrading from print-js 1.6</h2>
-          <p>The <code>printJS()</code> function and its options remain the same. A few changes to watch out for:</p>
+          <p>
+            All options stay the same, and <code>printJS()</code> keeps working alongside <code>printTS()</code>. A few
+            changes to watch out for:
+          </p>
           <ul>
             <li>
-              Update the package to <code>@khomyakov/print-js</code>, and use a default import (<code
-                >import printJS from '@khomyakov/print-js'</code
-              >) instead of <code>import * as printJS</code>.
+              Update the package to <code>print-ts</code>, and use a default import (<code
+                >import printTS from 'print-ts'</code
+              >) instead of <code>import * as printJS</code>. Need the legacy <code>'printJS'</code> iframe and
+              <code>'printJS-Modal'</code> IDs? Use <code>import { printJS } from 'print-ts'</code>,
+              <code>window.printJS</code>, or pass <code>frameId: 'printJS'</code>.
             </li>
             <li>
               Printed HTML elements now keep their borders, shadows, and underlines by default. Pass
@@ -674,7 +692,7 @@ printJS({
           </ul>
           <p>
             See the full
-            <a href="https://github.com/khomyakov/Print.js/blob/master/CHANGELOG.md">changelog</a> for every change,
+            <a href="https://github.com/khomyakov/Print.ts/blob/master/CHANGELOG.md">changelog</a> for every change,
             including the new <code>footer</code> and <code>frameRemoveDelay</code> options.
           </p>
         </section>
@@ -683,11 +701,11 @@ printJS({
       <footer class="fold">
         <p>
           Spotted a bug or have a question?
-          <a href="https://github.com/khomyakov/Print.js/issues">Open an issue on GitHub</a>.
+          <a href="https://github.com/khomyakov/Print.ts/issues">Open an issue on GitHub</a>.
         </p>
         <p>
           MIT licensed (see
-          <a href="https://github.com/khomyakov/Print.js/blob/master/LICENSE">LICENSE</a>). Forked from
+          <a href="https://github.com/khomyakov/Print.ts/blob/master/LICENSE">LICENSE</a>). Forked from
           <a href="https://github.com/crabbly/Print.js">Print.js 1.6</a> and its
           <a href="https://printjs.crabbly.com">documentation</a>.
         </p>

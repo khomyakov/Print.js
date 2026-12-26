@@ -1,9 +1,9 @@
-import printJS from '../src/index'
+import printTS from '../src/index'
 import samplePdf from './sample.pdf'
 
 const status = document.getElementById('status')!
 
-// Print.js resolves relative PDF paths from the site root, while this page may be hosted under a subpath
+// Print.ts resolves relative PDF paths from the site root, while this page may be hosted under a subpath
 const pdf = new URL(samplePdf, document.baseURI).href
 
 const onError = () => {
@@ -13,24 +13,24 @@ const onError = () => {
 // Each demo handler matches the code snippet next to its button
 const examples: Record<string, () => void> = {
   note: () =>
-    printJS({
+    printTS({
       printable: 'delivery-note',
       type: 'html',
       targetStyles: ['*'],
       ignoreElements: ['print-note']
     }),
-  html: () => printJS('delivery-note', 'html'),
-  pdf: () => printJS({ printable: pdf, onError }),
-  'pdf-modal': () => printJS({ printable: pdf, showModal: true, modalMessage: 'Loading the report…', onError }),
+  html: () => printTS('delivery-note', 'html'),
+  pdf: () => printTS({ printable: pdf, onError }),
+  'pdf-modal': () => printTS({ printable: pdf, showModal: true, modalMessage: 'Loading the report…', onError }),
   image: () =>
-    printJS({
+    printTS({
       printable: [document.querySelector<HTMLImageElement>('#test-chart')!.src],
       type: 'image',
       header: 'Test chart',
       imageStyle: 'width: 100%'
     }),
   json: () =>
-    printJS({
+    printTS({
       printable: [
         { train: 'IC 503', to: { city: 'Lviv' }, km: 540 },
         { train: 'RE 12', to: { city: 'Odesa' }, km: 475 }
@@ -44,7 +44,7 @@ const examples: Record<string, () => void> = {
       ]
     }),
   'raw-html': () =>
-    printJS({
+    printTS({
       printable: '<h1>Shelf 14</h1><p>Keep below 8 °C</p>',
       type: 'raw-html',
       style: 'h1 { font: 700 72pt sans-serif; margin: 0 }'

@@ -11,64 +11,72 @@ import RawHtml from './raw-html'
 
 const printTypes: string[] = ['pdf', 'html', 'image', 'json', 'raw-html'] satisfies PrintTypes[]
 
-function init(configuration: Configuration): void
-function init(source: string, type?: PrintTypes): void
-function init(source: string | Configuration, type?: PrintTypes): void {
-  const params = createParams(source, type)
+function createInit(defaultFrameId: string) {
+  function init(configuration: Configuration): void
+  function init(source: string, type?: PrintTypes): void
+  function init(source: string | Configuration, type?: PrintTypes): void {
+    const params = createParams(source, type, defaultFrameId)
 
-  // Validate printable
-  if (!params.printable) throw new Error('Missing printable information.')
+    // Validate printable
+    if (!params.printable) throw new Error('Missing printable information.')
 
-  // Validate type
-  if (!params.type || typeof params.type !== 'string' || !printTypes.includes(params.type.toLowerCase())) {
-    throw new Error('Invalid print type. Available types are: pdf, html, image and json.')
-  }
-
-  // Check if we are showing a feedback message to the user (useful for large files)
-  if (params.showModal) Modal.show(params)
-
-  // Check for a print start hook function
-  if (params.onLoadingStart) params.onLoadingStart()
-
-  // To prevent duplication and issues, remove any used printFrame from the DOM
-  const usedFrame = document.getElementById(params.frameId)
-  if (usedFrame) removeFrame(usedFrame)
-
-  const printFrame = createPrintFrame(params)
-
-  try {
-    // Check printable type
-    switch (params.type) {
-      case 'pdf':
-        // Check browser support for pdf and if not supported we will just open the pdf file instead
-        if (Browser.isIE()) {
-          openPdf(params)
-        } else {
-          Pdf.print(params, printFrame)
-        }
-        break
-      case 'image':
-        Image.print(params, printFrame)
-        break
-      case 'html':
-        Html.print(params, printFrame)
-        break
-      case 'raw-html':
-        RawHtml.print(params, printFrame)
-        break
-      case 'json':
-        Json.print(params, printFrame)
-        break
+    // Validate type
+    if (!params.type || typeof params.type !== 'string' || !printTypes.includes(params.type.toLowerCase())) {
+      throw new Error('Invalid print type. Available types are: pdf, html, image and json.')
     }
-  } catch (error) {
-    // Don't leave the loading modal open when the job can't start
-    finishLoading(params)
-    throw error
+
+    // Check if we are showing a feedback message to the user (useful for large files)
+    if (params.showModal) Modal.show(params)
+
+    // Check for a print start hook function
+    if (params.onLoadingStart) params.onLoadingStart()
+
+    // To prevent duplication and issues, remove any used printFrame from the DOM
+    const usedFrame = document.getElementById(params.frameId)
+    if (usedFrame) removeFrame(usedFrame)
+
+    const printFrame = createPrintFrame(params)
+
+    try {
+      // Check printable type
+      switch (params.type) {
+        case 'pdf':
+          // Check browser support for pdf and if not supported we will just open the pdf file instead
+          if (Browser.isIE()) {
+            openPdf(params)
+          } else {
+            Pdf.print(params, printFrame)
+          }
+          break
+        case 'image':
+          Image.print(params, printFrame)
+          break
+        case 'html':
+          Html.print(params, printFrame)
+          break
+        case 'raw-html':
+          RawHtml.print(params, printFrame)
+          break
+        case 'json':
+          Json.print(params, printFrame)
+          break
+      }
+    } catch (error) {
+      // Don't leave the loading modal open when the job can't start
+      finishLoading(params)
+      throw error
+    }
   }
+
+  return init
 }
 
-// Merges the arguments of printJS() with the default parameters
-function createParams(source: string | Configuration, type?: PrintTypes): PrintParams {
+// Merges the arguments of printTS() / printJS() with the default parameters
+function createParams(
+  source: string | Configuration,
+  type: PrintTypes | undefined,
+  defaultFrameId: string
+): PrintParams {
   const params: PrintParams = {
     printable: null,
     fallbackPrintable: null,
@@ -90,7 +98,7 @@ function createParams(source: string | Configuration, type?: PrintTypes): PrintP
     onPrintDialogClose: () => {},
     onIncompatibleBrowser: () => {},
     modalMessage: 'Retrieving Document...',
-    frameId: 'printJS',
+    frameId: defaultFrameId,
     frameRemoveDelay: null,
     printableElement: null,
     documentTitle: 'Document',
@@ -114,7 +122,7 @@ function createParams(source: string | Configuration, type?: PrintTypes): PrintP
 
   // Check if a printable document or object was supplied
   if (source === undefined) {
-    throw new Error('printJS expects at least 1 attribute.')
+    throw new Error(`${defaultFrameId} expects at least 1 attribute.`)
   }
 
   // Process parameters
@@ -174,7 +182,7 @@ function createPrintFrame(params: PrintParams): HTMLIFrameElement {
 // Opens the pdf in a new window for browsers that can't print it from a frame
 function openPdf(params: PrintParams): void {
   try {
-    console.info("Print.js doesn't support PDF printing in Internet Explorer.")
+    console.info("Print.ts doesn't support PDF printing in Internet Explorer.")
     window.open(params.fallbackPrintable!, '_blank')!.focus()
     params.onIncompatibleBrowser()
   } catch (error) {
@@ -186,4 +194,4 @@ function openPdf(params: PrintParams): void {
   }
 }
 
-export default { init }
+export default { init: createInit('printTS'), legacyInit: createInit('printJS') }

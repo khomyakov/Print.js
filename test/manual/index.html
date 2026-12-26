@@ -3,11 +3,11 @@
   <script src='../../dist/print.js'></script>
   <script type="text/javascript">
     function printPdf() {
-      printJS('/test/manual/test.pdf')
+      printTS('/test/manual/test.pdf')
     }
 
     function printPdfKioskPrint() {
-      printJS({
+      printTS({
         printable: '/test/manual/test.pdf',
         type: 'pdf',
         frameRemoveDelay: 1000,
@@ -15,7 +15,7 @@
     }
 
     function printPdfWithModal() {
-      printJS({
+      printTS({
         printable: '/test/manual/test.pdf',
         type: 'pdf',
         showModal: true,
@@ -24,7 +24,7 @@
     }
 
     function printPdfWithModalAndCloseCallback() {
-      printJS({
+      printTS({
         printable: '/test/manual/test.pdf',
         type: 'pdf',
         showModal: true,
@@ -36,7 +36,7 @@
     function printPdfBase64() {
       fetch('/test/manual/base64.txt').then(function(response) {
         response.text().then(function(base64) {
-          printJS({
+          printTS({
             printable: base64,
             type: 'pdf',
             base64: true
@@ -46,7 +46,7 @@
     }
 
     function printHtml() {
-      printJS({
+      printTS({
         printable: 'test',
         header: 'JSON Print Test',
         footer: 'JSON Print Footer',
@@ -55,8 +55,8 @@
     }
 
     function printRawHtml() {
-      printJS({
-        printable: `<h1>Print.js Raw HTML Print Test</h1>
+      printTS({
+        printable: `<h1>Print.ts Raw HTML Print Test</h1>
         <p class="blueText">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
         <p>sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>`,
         type: 'raw-html',
@@ -69,7 +69,7 @@
     function printHtmlCustomStyle() {
       const style = '@page { margin-top: 400px } @media print { h1 { color: blue } }'
 
-      printJS({
+      printTS({
         printable: 'test',
         type: 'html',
         style: style,
@@ -78,7 +78,7 @@
     }
 
     function printHtmlCss() {
-      printJS({
+      printTS({
         printable: 'test',
         type: 'html',
         css: 'test.css',
@@ -95,7 +95,7 @@
         })
       }
 
-      printJS({
+      printTS({
         printable: data,
         properties: [
           {
@@ -112,7 +112,7 @@
         type: 'json',
         header: 'JSON Print Test',
         footer: 'JSON Print Footer',
-				documentTitle: 'Print.js JSON Test'
+				documentTitle: 'Print.ts JSON Test'
       })
     }
 
@@ -128,7 +128,7 @@
         }
       ]
 
-      printJS({
+      printTS({
         printable: data,
         properties: ['test1', 'test2'],
         type: 'json',
@@ -148,7 +148,7 @@
         })
       }
 
-      printJS({
+      printTS({
         printable: data,
         properties: [
           {
@@ -177,11 +177,11 @@
     }
 
     function printImage() {
-      printJS('test-01.jpg', 'image')
+      printTS('test-01.jpg', 'image')
     }
 
     function printImages() {
-      printJS({
+      printTS({
         printable: [
           'test-01.jpg',
           'test-02.jpg'
@@ -193,7 +193,7 @@
     }
 
     function printStyledImages() {
-      printJS({
+      printTS({
         printable: [
           'test-01.jpg',
           'test-02.jpg'
@@ -204,7 +204,7 @@
     }
 
     function printStyledImagesWithStyleSheet() {
-      printJS({
+      printTS({
         printable: [
           'test-01.jpg',
           'test-02.jpg'
@@ -215,10 +215,10 @@
     }
 
     function printExternalImages() {
-      printJS({
+      printTS({
         printable: [
-          'https://raw.githubusercontent.com/khomyakov/Print.js/master/test/manual/test-01.jpg',
-          'https://raw.githubusercontent.com/khomyakov/Print.js/master/test/manual/test-02.jpg'
+          'https://raw.githubusercontent.com/khomyakov/Print.ts/master/test/manual/test-01.jpg',
+          'https://raw.githubusercontent.com/khomyakov/Print.ts/master/test/manual/test-02.jpg'
         ],
         type: 'image',
         showModal: true,
@@ -228,7 +228,7 @@
   </script>
   <body>
     <section id="test" class="test">
-      <h1>Print.js Test Page</h1>
+      <h1>Print.ts Test Page</h1>
       <p>
         <button onClick='printPdf();'>
           Print PDF
@@ -317,7 +317,7 @@
           <select>
             <option value="super" selected>Super</option>
             <option value="test">Test</option>
-            <option value="printjs">Print.js</option>
+            <option value="printts">Print.ts</option>
           </select>
         </div>
       </div>

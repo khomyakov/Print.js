@@ -1,7 +1,9 @@
 import type { PrintParams } from './params'
 
+const MODAL_IDS = ['printTS-Modal', 'printJS-Modal'] as const
+
 const Modal = {
-  show(params: Pick<PrintParams, 'modalMessage'>): void {
+  show(params: Pick<PrintParams, 'modalMessage' | 'frameId'>): void {
     // Build modal
     const modalStyle =
       'font-family:sans-serif; ' +
@@ -21,7 +23,7 @@ const Modal = {
     // Create wrapper
     const printModal = document.createElement('div')
     printModal.setAttribute('style', modalStyle)
-    printModal.setAttribute('id', 'printJS-Modal')
+    printModal.setAttribute('id', params.frameId === 'printJS' ? 'printJS-Modal' : 'printTS-Modal')
 
     // Create content div
     const contentDiv = document.createElement('div')
@@ -52,7 +54,7 @@ const Modal = {
     closeButton.addEventListener('click', () => Modal.close())
   },
   close(): void {
-    document.getElementById('printJS-Modal')?.remove()
+    for (const id of MODAL_IDS) document.getElementById(id)?.remove()
   }
 }
 
