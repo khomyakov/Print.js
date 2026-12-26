@@ -26,6 +26,7 @@
           <a href="#start">Install</a>
           <a href="#print">Examples</a>
           <a href="#options">Options</a>
+          <a href="#compare">Compare</a>
           <a href="#upgrade">Upgrade</a>
           <a href="https://github.com/khomyakov/Print.js">GitHub</a>
         </nav>
@@ -460,6 +461,145 @@ printJS({
             <code>font</code>, <code>honorColor</code>, <code>honorMarginPadding</code>,
             <code>onIncompatibleBrowser</code> and <code>onPdfOpen</code>.
           </p>
+        </section>
+
+        <section class="fold" id="compare">
+          <h2>Compared with print-js 1.6.0</h2>
+          <p>Version 2.0.0 of this fork, measured against <code>print-js</code> 1.6.0 by Rodrigo Vieira.</p>
+          <h3 id="compare-size">Size</h3>
+          <table class="options compare" aria-labelledby="compare-size">
+            <thead>
+              <tr>
+                <th scope="col">What</th>
+                <th scope="col">print-js 1.6.0</th>
+                <th scope="col">This fork</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><code>dist/print.js</code>, for script tags</th>
+                <td data-version="1.6.0">38.7 kB, 9.0 kB gzipped</td>
+                <td data-version="This fork">10.4 kB, 4.2 kB gzipped</td>
+              </tr>
+              <tr>
+                <th scope="row">Added to an app by webpack, minified</th>
+                <td data-version="1.6.0">14.3 kB, 4.7 kB gzipped</td>
+                <td data-version="This fork">9.7 kB, 3.9 kB gzipped</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>dist/print.css</code></th>
+                <td data-version="1.6.0">2.2 kB, 0.7 kB gzipped</td>
+                <td data-version="This fork">1.1 kB, 0.5 kB gzipped</td>
+              </tr>
+              <tr>
+                <th scope="row">npm package, unpacked</th>
+                <td data-version="1.6.0">128 kB</td>
+                <td data-version="This fork">148 kB, with two source maps</td>
+              </tr>
+              <tr>
+                <th scope="row">Runtime dependencies</th>
+                <td data-version="1.6.0">none</td>
+                <td data-version="This fork">none</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            The original ships <code>print.js</code> unminified, so the webpack row is the fairer comparison of code
+            size.
+          </p>
+          <h3 id="compare-time">Time until the document is ready to print</h3>
+          <table class="options compare" aria-labelledby="compare-time">
+            <thead>
+              <tr>
+                <th scope="col">What</th>
+                <th scope="col">print-js 1.6.0</th>
+                <th scope="col">This fork</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">PDF, 90 kB</th>
+                <td data-version="1.6.0">28 ms</td>
+                <td data-version="This fork">28 ms</td>
+              </tr>
+              <tr>
+                <th scope="row">JSON table, 10,000 rows</th>
+                <td data-version="1.6.0">about 0.1 s</td>
+                <td data-version="This fork">about 0.1 s</td>
+              </tr>
+              <tr>
+                <th scope="row">Element, table of 200 rows</th>
+                <td data-version="1.6.0">about 0.4 s</td>
+                <td data-version="This fork">about 0.4 s</td>
+              </tr>
+              <tr>
+                <th scope="row">The same element with <code>targetStyles: ['*']</code></th>
+                <td data-version="1.6.0">1.1 s</td>
+                <td data-version="This fork">0.8 s</td>
+              </tr>
+              <tr>
+                <th scope="row">Wait before the print dialog opens</th>
+                <td data-version="1.6.0">none</td>
+                <td data-version="This fork">1 s</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            Version 2 waits one second after the document is ready before it opens the print dialog, so the dialog
+            appears about a second later than in 1.6.0.
+          </p>
+          <p>
+            Times are medians of 13 to 29 first prints in Chromium 159 on a 4-core Linux server, with the print dialog
+            replaced by an empty function. They vary between runs: only the <code>targetStyles: ['*']</code> difference
+            was consistent. Treat the others as equal. Both versions made the same markup for the same styles.
+          </p>
+          <h3 id="compare-features">Features</h3>
+          <table class="options compare" aria-labelledby="compare-features">
+            <thead>
+              <tr>
+                <th scope="col">What</th>
+                <th scope="col">print-js 1.6.0</th>
+                <th scope="col">This fork</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Module formats</th>
+                <td data-version="1.6.0">UMD</td>
+                <td data-version="This fork">UMD and ES module</td>
+              </tr>
+              <tr>
+                <th scope="row">Browsers</th>
+                <td data-version="1.6.0">built as ES5, for old browsers too</td>
+                <td data-version="This fork">ES2020: from about 2020</td>
+              </tr>
+              <tr>
+                <th scope="row">Borders, shadows and underlines of a printed element</th>
+                <td data-version="1.6.0">only with <code>targetStyles: ['*']</code></td>
+                <td data-version="This fork">kept by default</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>footer</code> and <code>frameRemoveDelay</code> options</th>
+                <td data-version="1.6.0">no</td>
+                <td data-version="This fork">yes</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>header</code> for raw HTML</th>
+                <td data-version="1.6.0">ignored</td>
+                <td data-version="This fork">yes</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>ignoreElements</code> with a single id</th>
+                <td data-version="1.6.0">also drops elements without an id</td>
+                <td data-version="This fork">works</td>
+              </tr>
+              <tr>
+                <th scope="row">Base64 PDF with a <code>data:</code> prefix</th>
+                <td data-version="1.6.0">throws an error</td>
+                <td data-version="This fork">works</td>
+              </tr>
+            </tbody>
+          </table>
         </section>
 
         <section class="fold" id="upgrade">
