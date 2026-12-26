@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, type Mock, mock, spyOn } f
 import type { PrintModule, PrintParams } from '../../src/js/params'
 import Pdf from '../../src/js/pdf'
 import Print from '../../src/js/print'
-import { createFrame, createParams } from './helpers'
+import { closePrintDialog, createFrame, createParams } from './helpers'
 
 describe('Pdf', () => {
   const { XMLHttpRequest } = window
@@ -114,11 +114,14 @@ describe('Pdf', () => {
 
     it('reports a network error and does not print', () => {
       const onError = mock()
-      const { request } = print({ onError })
+      const onPrintDialogClose = mock()
+      const { request } = print({ onError, onPrintDialogClose })
       request.statusText = ''
       request.listeners.error!()
       expect(onError).toHaveBeenCalledWith('', request)
       expect(send).not.toHaveBeenCalled()
+      closePrintDialog()
+      expect(onPrintDialogClose).not.toHaveBeenCalled()
     })
   })
 })

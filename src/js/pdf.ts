@@ -1,4 +1,4 @@
-import { cleanUp } from './functions'
+import { finishLoading } from './functions'
 import type { PrintModule, PrintParams } from './params'
 import Print from './print'
 
@@ -20,7 +20,7 @@ const Pdf: PrintModule = {
       ? printable
       : window.location.origin + (printable.startsWith('/') ? printable : `/${printable}`)
 
-    // Clean up revokes this url in case it is a blob
+    // The end of loading revokes this url in case it is a blob
     params.printable = url
 
     // Get the file through a http request (Preload)
@@ -29,7 +29,7 @@ const Pdf: PrintModule = {
 
     // Without a pdf document available, we stop the print job
     const fail = () => {
-      cleanUp(params)
+      finishLoading(params)
       params.onError(req.statusText, req)
     }
 

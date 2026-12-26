@@ -45,6 +45,29 @@ describe('Print', () => {
     expect(print).toHaveBeenCalledTimes(1)
   })
 
+  it('ignores events of the page until the dialog opens', async () => {
+    const onPrintDialogClose = mock()
+    await send({ onPrintDialogClose })
+    jest.advanceTimersByTime(500)
+    closePrintDialog()
+    expect(onPrintDialogClose).not.toHaveBeenCalled()
+    jest.advanceTimersByTime(500)
+    expect(print).toHaveBeenCalledTimes(1)
+    closePrintDialog()
+    expect(onPrintDialogClose).toHaveBeenCalledTimes(1)
+    expect(document.getElementById('printJS')).toBeNull()
+  })
+
+  it('does not print when a newer job has replaced the frame', async () => {
+    const onPrintDialogClose = mock()
+    await send({ onPrintDialogClose })
+    document.getElementById('printJS')!.remove()
+    jest.advanceTimersByTime(1000)
+    closePrintDialog()
+    expect(print).not.toHaveBeenCalled()
+    expect(onPrintDialogClose).not.toHaveBeenCalled()
+  })
+
   it('adds the custom style to the frame', async () => {
     await send({ style: 'p { color: red }' })
     expect(printDocument.head.querySelector('style')!.innerHTML).toBe('p { color: red }')
@@ -104,6 +127,7 @@ describe('Print', () => {
     await send({ onError, onLoadingEnd })
     expect(onError).toHaveBeenCalledWith(error)
     expect(onLoadingEnd).toHaveBeenCalledTimes(1)
+    expect(document.getElementById('printJS')).toBeNull()
     jest.advanceTimersByTime(1000)
     expect(print).not.toHaveBeenCalled()
   })

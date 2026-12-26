@@ -70,7 +70,8 @@ function createSection(content: unknown, style: string): HTMLElement {
   return container
 }
 
-export function cleanUp(params: PrintParams): void {
+// Ends the loading phase of a job that is ready to print or has failed
+export function finishLoading(params: PrintParams): void {
   // If we are showing a feedback message to user, remove it
   if (params.showModal) Modal.close()
 
@@ -79,8 +80,11 @@ export function cleanUp(params: PrintParams): void {
 
   // If preloading pdf files, clean blob url
   if (params.showModal || params.onLoadingStart) window.URL.revokeObjectURL(params.printable as string)
+}
 
-  // Run onPrintDialogClose callback
+// Runs the onPrintDialogClose callback and removes the print frame once the page is active again. Call this when the
+// dialog opens and not earlier, because an event before that would remove a frame that has not been printed.
+export function waitForDialogClose(params: PrintParams, printFrame: HTMLIFrameElement): void {
   // Ps.: Firefox will require an extra click in the document to fire the focus event.
   const event = Browser.isChrome() || Browser.isFirefox() ? 'focus' : 'mouseover'
 
@@ -91,14 +95,10 @@ export function cleanUp(params: PrintParams): void {
     params.onPrintDialogClose()
 
     // Remove iframe from the DOM
-    const iframe = document.getElementById(params.frameId)
-
-    if (iframe) {
-      if (params.frameRemoveDelay) {
-        setTimeout(() => iframe.remove(), params.frameRemoveDelay)
-      } else {
-        iframe.remove()
-      }
+    if (params.frameRemoveDelay) {
+      setTimeout(() => printFrame.remove(), params.frameRemoveDelay)
+    } else {
+      printFrame.remove()
     }
   }
 

@@ -5,9 +5,10 @@ import {
   addHeader,
   addWrapper,
   capitalizePrint,
-  cleanUp,
   collectStyles,
-  isRawHTML
+  finishLoading,
+  isRawHTML,
+  waitForDialogClose
 } from '../../src/js/functions'
 import Modal from '../../src/js/modal'
 import { closePrintDialog, createFrame, createParams } from './helpers'
@@ -124,9 +125,37 @@ describe('collectStyles()', () => {
   })
 })
 
-describe('cleanUp()', () => {
+describe('finishLoading()', () => {
+  afterEach(() => {
+    mock.restore()
+    document.body.innerHTML = ''
+  })
+
+  it('closes the modal, runs the loading end hook and releases the blob url', () => {
+    const revokeObjectURL = spyOn(window.URL, 'revokeObjectURL').mockImplementation(() => {})
+    const onLoadingEnd = mock()
+    Modal.show(createParams())
+    finishLoading(createParams({ showModal: true, printable: 'blob:test', onLoadingEnd }))
+    expect(document.getElementById('printJS-Modal')).toBeNull()
+    expect(onLoadingEnd).toHaveBeenCalledTimes(1)
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:test')
+  })
+
+  it('releases the blob url when there is a loading start hook', () => {
+    const revokeObjectURL = spyOn(window.URL, 'revokeObjectURL').mockImplementation(() => {})
+    finishLoading(createParams({ printable: 'blob:test' }))
+    expect(revokeObjectURL).not.toHaveBeenCalled()
+    finishLoading(createParams({ printable: 'blob:test', onLoadingStart: () => {} }))
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:test')
+  })
+})
+
+describe('waitForDialogClose()', () => {
+  let frame: HTMLIFrameElement
+
   beforeEach(() => {
-    document.body.appendChild(createFrame())
+    frame = createFrame()
+    document.body.appendChild(frame)
   })
 
   afterEach(() => {
@@ -139,56 +168,37 @@ describe('cleanUp()', () => {
   it('calls onPrintDialogClose once and removes the frame when the page gets the focus back', () => {
     spyOn(Browser, 'isChrome').mockReturnValue(true)
     const onPrintDialogClose = mock()
-    cleanUp(createParams({ onPrintDialogClose }))
+    waitForDialogClose(createParams({ onPrintDialogClose }), frame)
     expect(onPrintDialogClose).not.toHaveBeenCalled()
     window.dispatchEvent(new window.Event('focus'))
     window.dispatchEvent(new window.Event('focus'))
     expect(onPrintDialogClose).toHaveBeenCalledTimes(1)
-    expect(document.getElementById('printJS')).toBeNull()
+    expect(frame.isConnected).toBe(false)
   })
 
   it('waits for the mouse in other browsers', () => {
     spyOn(Browser, 'isChrome').mockReturnValue(false)
     spyOn(Browser, 'isFirefox').mockReturnValue(false)
-    cleanUp(createParams())
+    waitForDialogClose(createParams(), frame)
     window.dispatchEvent(new window.Event('mouseover'))
-    expect(document.getElementById('printJS')).toBeNull()
+    expect(frame.isConnected).toBe(false)
   })
 
-  it('closes the modal, runs the loading end hook and releases the blob url', () => {
-    const revokeObjectURL = spyOn(window.URL, 'revokeObjectURL').mockImplementation(() => {})
-    const onLoadingEnd = mock()
-    Modal.show(createParams())
-    cleanUp(createParams({ showModal: true, printable: 'blob:test', onLoadingEnd }))
-    expect(document.getElementById('printJS-Modal')).toBeNull()
-    expect(onLoadingEnd).toHaveBeenCalledTimes(1)
-    expect(revokeObjectURL).toHaveBeenCalledWith('blob:test')
-  })
-
-  it('releases the blob url when there is a loading start hook', () => {
-    const revokeObjectURL = spyOn(window.URL, 'revokeObjectURL').mockImplementation(() => {})
-    cleanUp(createParams({ printable: 'blob:test' }))
-    expect(revokeObjectURL).not.toHaveBeenCalled()
-    cleanUp(createParams({ printable: 'blob:test', onLoadingStart: () => {} }))
-    expect(revokeObjectURL).toHaveBeenCalledWith('blob:test')
-  })
-
-  it('copes with a frame that is already gone', () => {
-    spyOn(Browser, 'isChrome').mockReturnValue(true)
-    document.getElementById('printJS')!.remove()
-    const onPrintDialogClose = mock()
-    cleanUp(createParams({ onPrintDialogClose }))
-    window.dispatchEvent(new window.Event('focus'))
-    expect(onPrintDialogClose).toHaveBeenCalledTimes(1)
+  it('keeps the frame of a newer job', () => {
+    waitForDialogClose(createParams(), frame)
+    const newerFrame = createFrame()
+    frame.replaceWith(newerFrame)
+    closePrintDialog()
+    expect(newerFrame.isConnected).toBe(true)
   })
 
   it('delays removing the frame', () => {
     jest.useFakeTimers()
     spyOn(Browser, 'isChrome').mockReturnValue(true)
-    cleanUp(createParams({ frameRemoveDelay: 200 }))
+    waitForDialogClose(createParams({ frameRemoveDelay: 200 }), frame)
     window.dispatchEvent(new window.Event('focus'))
-    expect(document.getElementById('printJS')).not.toBeNull()
+    expect(frame.isConnected).toBe(true)
     jest.advanceTimersByTime(200)
-    expect(document.getElementById('printJS')).toBeNull()
+    expect(frame.isConnected).toBe(false)
   })
 })

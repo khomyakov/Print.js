@@ -28,6 +28,8 @@ The first release of this fork of [crabbly/Print.js](https://github.com/crabbly/
 - `ignoreElements` accepts a single id. Before, a string left out every element without an id.
 - Base64 PDFs can start with a data URL prefix such as `data:application/pdf;base64,`.
 - PDF printing works in Firefox 110 and later.
+- Clicking the page or moving the mouse in the second before the print dialog opens no longer cancels the print.
+- `onPrintDialogClose` is no longer called when a PDF fails to load, because no dialog opened.
 
 ### Changed
 

@@ -1,5 +1,5 @@
 import Browser from './browser'
-import { cleanUp } from './functions'
+import { finishLoading, waitForDialogClose } from './functions'
 import type { PrintModule, PrintParams } from './params'
 
 const Print = {
@@ -52,7 +52,15 @@ function isFirefoxBefore110(): boolean {
 }
 
 function performPrint(iframeElement: HTMLIFrameElement, params: PrintParams): void {
-  const printLater = () => setTimeout(() => iframeElement.contentWindow!.print(), 1000)
+  const printLater = () =>
+    setTimeout(() => {
+      // A newer job may have replaced the frame in the meantime
+      if (!iframeElement.contentWindow) return
+
+      // Start waiting first, because print() can block until the dialog closes
+      waitForDialogClose(params, iframeElement)
+      iframeElement.contentWindow.print()
+    }, 1000)
 
   try {
     iframeElement.focus()
@@ -61,6 +69,7 @@ function performPrint(iframeElement: HTMLIFrameElement, params: PrintParams): vo
     if (Browser.isEdge() || Browser.isIE()) {
       try {
         iframeElement.contentWindow!.document.execCommand('print', false)
+        waitForDialogClose(params, iframeElement)
       } catch {
         printLater()
       }
@@ -69,6 +78,7 @@ function performPrint(iframeElement: HTMLIFrameElement, params: PrintParams): vo
       printLater()
     }
   } catch (error) {
+    iframeElement.remove()
     params.onError(error)
   } finally {
     if (isFirefoxBefore110()) {
@@ -77,7 +87,7 @@ function performPrint(iframeElement: HTMLIFrameElement, params: PrintParams): vo
       iframeElement.style.left = '-1px'
     }
 
-    cleanUp(params)
+    finishLoading(params)
   }
 }
 
