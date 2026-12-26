@@ -38,6 +38,7 @@ The first release of this fork of [crabbly/Print.js](https://github.com/crabbly/
 
 ### Changed
 
+- Printing large elements with `scanStyles` starts several times faster.
 - The print dialog opens one second after the content has loaded.
 - The minified UMD bundle is about 20% smaller than a build of the same sources with the previous toolchain.
 - The sources are written in TypeScript. Bun 1.5 builds, tests, lints and formats them, in place of webpack, Babel, Karma and Standard.

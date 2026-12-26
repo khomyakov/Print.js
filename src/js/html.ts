@@ -1,5 +1,5 @@
-import { addFooter, addHeader, collectStyles, finishLoading, toArray } from './functions'
-import type { PrintModule, PrintParams } from './params'
+import { addFooter, addHeader, createStyleCollector, finishLoading, toArray } from './functions'
+import type { PrintModule } from './params'
 import Print from './print'
 
 const Html: PrintModule = {
@@ -17,7 +17,8 @@ const Html: PrintModule = {
     }
 
     // Clone the target element including its children (if available)
-    params.printableElement = cloneElement(printElement, params)
+    const collectStyles = params.scanStyles ? createStyleCollector(params) : null
+    params.printableElement = cloneElement(printElement, toArray(params.ignoreElements), collectStyles)
 
     // Add header
     if (params.header) addHeader(params.printableElement, params)
@@ -30,10 +31,13 @@ const Html: PrintModule = {
   }
 }
 
-function cloneElement<T extends Node>(element: T, params: PrintParams): T {
+function cloneElement<T extends Node>(
+  element: T,
+  ignoreElements: string[],
+  collectStyles: ((element: Element) => string) | null
+): T {
   // Clone the main node (if not already inside the recursion process)
   const clone = element.cloneNode() as T
-  const ignoreElements = toArray(params.ignoreElements)
 
   // Loop over and process the children elements / nodes (including text nodes)
   for (const child of Array.from(element.childNodes)) {
@@ -41,12 +45,12 @@ function cloneElement<T extends Node>(element: T, params: PrintParams): T {
     if (isHtmlElement(child) && child.id && ignoreElements.includes(child.id)) continue
 
     // Clone the child element and attach it to the cloned parent node
-    clone.appendChild(cloneElement(child, params))
+    clone.appendChild(cloneElement(child, ignoreElements, collectStyles))
   }
 
   if (isHtmlElement(element) && isHtmlElement(clone)) {
     // Get all styling for print element (for nodes of type element only)
-    if (params.scanStyles) clone.setAttribute('style', collectStyles(element, params))
+    if (collectStyles) clone.setAttribute('style', collectStyles(element))
 
     copyState(element, clone)
   }

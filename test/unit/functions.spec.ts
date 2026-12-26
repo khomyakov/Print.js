@@ -5,7 +5,7 @@ import {
   addHeader,
   addWrapper,
   capitalizePrint,
-  collectStyles,
+  createStyleCollector,
   finishLoading,
   isRawHTML,
   removeFrame,
@@ -73,7 +73,7 @@ describe('addHeader() and addFooter()', () => {
   })
 })
 
-describe('collectStyles()', () => {
+describe('createStyleCollector()', () => {
   let element: HTMLElement
 
   beforeEach(() => {
@@ -88,14 +88,14 @@ describe('collectStyles()', () => {
   })
 
   it('collects only the target styles', () => {
-    const style = collectStyles(element, createParams({ targetStyle: ['display'] }))
+    const style = createStyleCollector(createParams({ targetStyle: ['display'] }))(element)
     expect(style).toBe('display:flex;max-width: 800px !important; font-size: 12pt !important;')
   })
 
   it('collects styles whose name contains a target', () => {
     element.setAttribute('style', 'display: flex; color: red; border-top-color: blue; text-decoration-color: green')
     for (const targetStyles of ['border', ['border']]) {
-      const style = collectStyles(element, createParams({ targetStyle: [], targetStyles }))
+      const style = createStyleCollector(createParams({ targetStyle: [], targetStyles }))(element)
       expect(style).toContain('border-top-color:blue;')
       expect(style).not.toContain('text-decoration')
       expect(style).not.toContain('display:')
@@ -108,18 +108,56 @@ describe('collectStyles()', () => {
         getPropertyValue: (name: string) => (name === 'width' ? '10px' : '')
       }) as unknown as CSSStyleDeclaration
     )
-    const style = collectStyles(element, createParams())
+    const style = createStyleCollector(createParams())(element)
     expect(style).toBe('width:10px;max-width: 800px !important; font-size: 12pt !important;')
   })
 
   it('uses the global window when the document has none', () => {
     spyOn(document, 'defaultView', 'get').mockReturnValue(null)
-    expect(collectStyles(element, createParams())).toContain('display:flex;')
+    expect(createStyleCollector(createParams())(element)).toContain('display:flex;')
+  })
+
+  describe('for several elements', () => {
+    // Computed styles as browsers list them: the same names for every element, and then its custom properties
+    const useStyles = (...lists: Record<string, string>[]) => {
+      const getComputedStyle = spyOn(window, 'getComputedStyle')
+      for (const styles of lists) {
+        getComputedStyle.mockReturnValueOnce(
+          Object.assign(Object.keys(styles), {
+            getPropertyValue: (name: string) => styles[name] ?? ''
+          }) as unknown as CSSStyleDeclaration
+        )
+      }
+    }
+
+    const collect = (count: number) => {
+      const collectStyles = createStyleCollector(createParams({ targetStyle: ['width'], targetStyles: ['border'] }))
+      return Array.from({ length: count }, () => collectStyles(element).replace(/max-width:.*/, ''))
+    }
+
+    it('reads the values of each element', () => {
+      useStyles({ color: 'red', width: '1px' }, { color: 'red', width: '2px' })
+      expect(collect(2)).toEqual(['width:1px;', 'width:2px;'])
+    })
+
+    it('includes the custom properties of each element', () => {
+      useStyles(
+        { width: '1px', '--border-a': 'a', '--x': 'x' },
+        { width: '2px', '--border-b': 'b', '--x': 'x' },
+        { width: '3px' }
+      )
+      expect(collect(3)).toEqual(['width:1px;--border-a:a;', 'width:2px;--border-b:b;', 'width:3px;'])
+    })
+
+    it('picks the names again when the list is different', () => {
+      useStyles({ width: '1px' }, { 'border-top': '2px' }, { color: 'red', 'border-top': '3px', width: '3px' }, {})
+      expect(collect(4)).toEqual(['width:1px;', 'border-top:2px;', 'border-top:3px;width:3px;', ''])
+    })
   })
 
   it('collects every style with a wildcard', () => {
     for (const targetStyles of ['*', ['*']]) {
-      const style = collectStyles(element, createParams({ targetStyle: [], targetStyles }))
+      const style = createStyleCollector(createParams({ targetStyle: [], targetStyles }))(element)
       expect(style).toContain('display:flex;')
       expect(style).toContain('color:red;')
     }
