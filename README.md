@@ -147,6 +147,8 @@ bun run test
 bun run coverage
 ```
 
+The coverage run also writes `coverage/lcov.info`. It fails unless the tests cover every line and function in `src`, and so does CI.
+
 To check types, code style and formatting:
 
 ```bash

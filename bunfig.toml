@@ -2,6 +2,8 @@
 environment = "happy-dom"
 coverageReporter = ["text", "lcov"]
 coverageDir = "coverage"
+coverageThreshold = { lines = 1.0, functions = 1.0 }
+coveragePathIgnorePatterns = ["test/**"]
 
 [fmt]
 semi = false
