@@ -2,13 +2,13 @@
 
 ## 2.0.0 (unreleased)
 
-First release of Print.ts, published under `print-ts`. All changes below are relative to `print-js` 1.6.0.
+First release of Print.ts, published under `@khomyakov/print-ts`. All changes below are relative to `print-js` 1.6.0.
 
 ### Breaking changes
 
-- Renamed the project to Print.ts and the package to `print-ts`. Update your `package.json` and import paths.
+- Renamed the project to Print.ts and the package to `@khomyakov/print-ts`. Update your `package.json` and import paths.
 - Targeted ES2020 browsers. Internet Explorer and browsers released before ~2020 are no longer supported.
-- Bundlers now resolve the ES module build, so `import * as printJS from 'print-ts'` no longer returns a callable function. Use `import printTS from 'print-ts'` (or `import { printJS } from 'print-ts'`) instead.
+- Bundlers now resolve the ES module build, so `import * as printJS from '@khomyakov/print-ts'` no longer returns a callable function. Use `import printTS from '@khomyakov/print-ts'` (or `import { printJS } from '@khomyakov/print-ts'`) instead.
 - Changed default DOM IDs for `printTS()` to `frameId: 'printTS'` and `#printTS-Modal`. Calling `printJS()` (`import { printJS }` or `window.printJS`) or passing `frameId: 'printJS'` keeps the legacy `'printJS'` and `#printJS-Modal` IDs for full backwards compatibility.
 - Printed HTML elements now keep their borders, box shadows, and text decorations because the default `targetStyles` work properly. Because those styles are inlined, they override rules passed in `css` or `style` unless those rules use `!important`. Pass `targetStyles: []` to restore the old output.
 - Added an `exports` map to `package.json`. You can still import the package root, `dist/print`, and files in `dist/`, but direct imports from `src/` are no longer exposed.

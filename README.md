@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/khomyakov/Print.ts/actions/workflows/ci.yml/badge.svg)](https://github.com/khomyakov/Print.ts/actions/workflows/ci.yml)
 [![Coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)](https://github.com/khomyakov/Print.ts/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/print-ts.svg)](https://www.npmjs.com/package/print-ts)
+[![npm](https://img.shields.io/npm/v/@khomyakov/print-ts.svg)](https://www.npmjs.com/package/@khomyakov/print-ts)
 [![License: MIT](https://img.shields.io/badge/license-MIT-brightgreen.svg)](LICENSE)
 
 Print PDFs, images, HTML elements, or JSON tables straight from the browser without leaving the page.
@@ -16,20 +16,20 @@ You call a single function, `printTS()`, which prepares your content in a hidden
 ## Installation
 
 ```bash
-npm install print-ts
+npm install @khomyakov/print-ts
 ```
 
 ```js
-import printTS from 'print-ts'
+import printTS from '@khomyakov/print-ts'
 ```
 
 Prefer a `<script>` tag? Load it from a CDN to expose `window.printTS` (and `window.printJS` for compatibility):
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/print-ts@2/dist/print.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@khomyakov/print-ts@2/dist/print.js"></script>
 ```
 
-If you enable the loading overlay (`showModal: true`), include `print-ts/dist/print.css` as well.
+If you enable the loading overlay (`showModal: true`), include `@khomyakov/print-ts/dist/print.css` as well.
 
 Requires a browser with ES2020 support (Chrome 80+, Edge 80+, Firefox 74+, Safari 13.1+).
 
@@ -119,7 +119,7 @@ For backwards compatibility, these version 1 options are still accepted without 
 
 ## How it compares to print-js 1.6.0
 
-Here's how `print-ts` 2.0.0 stacks up against `print-js` 1.6.0.
+Here's how `@khomyakov/print-ts` 2.0.0 stacks up against `print-js` 1.6.0.
 
 ### Bundle size
 
@@ -172,12 +172,12 @@ All options stay the same, and `printJS()` keeps working alongside the new `prin
 
 ```bash
 npm uninstall print-js
-npm install print-ts
+npm install @khomyakov/print-ts
 ```
 
 A few changes to watch out for when migrating:
 
-- Import `printTS` as the default export (`import printTS from 'print-ts'`), not `import * as printJS`. Need the legacy `'printJS'` iframe and `'printJS-Modal'` IDs? Use `import { printJS } from 'print-ts'`, `window.printJS`, or pass `frameId: 'printJS'`.
+- Import `printTS` as the default export (`import printTS from '@khomyakov/print-ts'`), not `import * as printJS`. Need the legacy `'printJS'` iframe and `'printJS-Modal'` IDs? Use `import { printJS } from '@khomyakov/print-ts'`, `window.printJS`, or pass `frameId: 'printJS'`.
 - Printed HTML elements now keep their borders, shadows, and underlines by default. Pass `targetStyles: []` if you want the old output.
 - Internet Explorer and browsers released before ~2020 are no longer supported.
 
