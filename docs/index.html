@@ -86,21 +86,21 @@
       <main>
         <section class="fold" id="start">
           <h2>Install</h2>
-          <pre><code>npm install print-ts</code></pre>
+          <pre><code>npm install @khomyakov/print-ts</code></pre>
           <p>
             Works with Yarn, pnpm, and Bun too. Then import <code>printTS</code> (TypeScript types are bundled in;
             <code>printJS</code> is also exported for compatibility).
           </p>
-          <pre><code>import printTS from 'print-ts'
+          <pre><code>import printTS from '@khomyakov/print-ts'
 
 printTS('/files/report.pdf')</code></pre>
           <p>
             Not using a bundler? Load it from a CDN with a script tag to expose <code>window.printTS</code> (and
             <code>window.printJS</code>).
           </p>
-          <pre><code>&lt;script src="https://cdn.jsdelivr.net/npm/print-ts@2/dist/print.js"&gt;&lt;/script&gt;</code></pre>
+          <pre><code>&lt;script src="https://cdn.jsdelivr.net/npm/@khomyakov/print-ts@2/dist/print.js"&gt;&lt;/script&gt;</code></pre>
           <p>If you use <code>showModal</code>, include the stylesheet too so the loading overlay renders properly.</p>
-          <pre><code>import 'print-ts/dist/print.css'</code></pre>
+          <pre><code>import '@khomyakov/print-ts/dist/print.css'</code></pre>
           <p>
             Print.ts works in browsers with ES2020 support (Chrome 80+, Edge 80+, Firefox 74+, Safari 13.1+). Internet
             Explorer isn't supported.
@@ -497,7 +497,7 @@ printTS({
 
         <section class="fold" id="compare">
           <h2>How it compares to print-js 1.6.0</h2>
-          <p>Here's how <code>print-ts</code> 2.0.0 stacks up against <code>print-js</code> 1.6.0.</p>
+          <p>Here's how <code>@khomyakov/print-ts</code> 2.0.0 stacks up against <code>print-js</code> 1.6.0.</p>
           <h3 id="compare-size">Bundle size</h3>
           <table class="options compare" aria-labelledby="compare-size">
             <thead>
@@ -678,10 +678,10 @@ printTS({
           </p>
           <ul>
             <li>
-              Update the package to <code>print-ts</code>, and use a default import (<code
-                >import printTS from 'print-ts'</code
+              Update the package to <code>@khomyakov/print-ts</code>, and use a default import (<code
+                >import printTS from '@khomyakov/print-ts'</code
               >) instead of <code>import * as printJS</code>. Need the legacy <code>'printJS'</code> iframe and
-              <code>'printJS-Modal'</code> IDs? Use <code>import { printJS } from 'print-ts'</code>,
+              <code>'printJS-Modal'</code> IDs? Use <code>import { printJS } from '@khomyakov/print-ts'</code>,
               <code>window.printJS</code>, or pass <code>frameId: 'printJS'</code>.
             </li>
             <li>
